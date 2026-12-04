@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>나의 꿈 찾기 직업 체험</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg1: #fff6e5; --bg2: #e8f4ff;
+    --card: #ffffff; --text: #33323f; --sub: #77768a;
+    --primary: #ff8a3d; --primary-dark: #f2701c; --primary-soft: #fff0e3;
+    --blue: #4aa8ff; --green: #4cc38a; --red: #ff6b6b; --purple: #8a4fd6;
+    --border: #f0e6da;
+    --R: #ff9f5a; --I: #4aa8ff; --A: #e874d6; --S: #4cc38a; --E: #ffc531; --C: #8d97b5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: linear-gradient(160deg, var(--bg1), var(--bg2));
+    color: var(--text); min-height: 100vh; padding: 20px 16px 40px;
+  }
+  .app { max-width: 640px; margin: 0 auto; }
+  h1, h2, h3, .jua { font-family: 'Jua', sans-serif; font-weight: 400; }
+
+  /* 단계 표시 */
+  .steps { display: flex; gap: 6px; margin-bottom: 16px; }
+  .steps.hidden { visibility: hidden; }
+  .step { flex: 1; text-align: center; font-size: 12px; color: var(--sub); }
+  .step .dot { height: 8px; border-radius: 999px; background: #e6dfd6; margin-bottom: 6px; transition: background .3s; }
+  .step.done .dot { background: var(--primary); }
+  .step.now .dot { background: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+  .step.now { color: var(--primary-dark); font-weight: 700; }
+
+  .card { background: var(--card); border-radius: 28px; padding: 32px 24px; box-shadow: 0 12px 40px rgba(255,138,61,0.15); }
+  .screen { display: none; animation: fadeIn .4s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+  @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  @keyframes hop { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  @keyframes glow { 0%,100% { box-shadow: 0 0 0 0 rgba(76,195,138,.6); } 50% { box-shadow: 0 0 0 8px rgba(76,195,138,0); } }
+
+  .big-emoji { font-size: 72px; text-align: center; animation: bounce 2s ease-in-out infinite; }
+  h1 { font-size: 34px; text-align: center; margin: 8px 0 12px; }
+  h2 { font-size: 26px; text-align: center; margin-bottom: 10px; }
+  .lead { text-align: center; color: var(--sub); line-height: 1.8; margin-bottom: 24px; word-break: keep-all; font-size: 16px; }
+  .time-tag { display: inline-block; background: var(--primary-soft); color: var(--primary-dark); padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 14px; }
+  .center { text-align: center; }
+  .mb { margin-bottom: 20px; }
+
+  .btn {
+    display: block; width: 100%; padding: 17px; border: none; border-radius: 18px;
+    font-family: 'Jua', sans-serif; font-size: 21px; cursor: pointer;
+    transition: transform .15s, box-shadow .15s, opacity .2s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 6px 0 var(--primary-dark); }
+  .btn-primary:hover { transform: translateY(-2px); }
+  .btn-primary:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--primary-dark); }
+  .btn-primary:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+  .btn-blue { background: var(--blue); color: #fff; box-shadow: 0 6px 0 #2f8de4; font-size: 19px; padding: 14px; margin-top: 12px; }
+  .btn-blue:active { transform: translateY(4px); box-shadow: 0 2px 0 #2f8de4; }
+  .btn-sub { background: #f3f1ee; color: var(--sub); font-size: 17px; margin-top: 12px; }
+  .btn-ghost { background: none; color: var(--sub); font-family: 'Noto Sans KR'; font-size: 15px; padding: 10px; margin-top: 6px; }
+  .btn-ghost:disabled { visibility: hidden; }
+
+  /* 프로필 */
+  .label { font-weight: 700; margin: 18px 0 10px; font-size: 17px; }
+  .input, textarea {
+    width: 100%; padding: 14px 16px; font-size: 17px; font-family: inherit;
+    border: 3px solid var(--border); border-radius: 16px; outline: none; transition: border .2s;
+  }
+  .input:focus, textarea:focus { border-color: var(--primary); }
+  textarea { resize: none; height: 90px; line-height: 1.6; }
+  .avatars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 24px; }
+  .avatar {
+    font-size: 34px; aspect-ratio: 1; border-radius: 16px; border: 3px solid var(--border);
+    background: #fff; cursor: pointer; transition: all .15s;
+  }
+  .avatar:hover { transform: scale(1.08); }
+  .avatar.selected { border-color: var(--primary); background: var(--primary-soft); transform: scale(1.08); }
+
+  /* 질문 */
+  .progress-info { display: flex; justify-content: space-between; font-size: 14px; color: var(--sub); margin-bottom: 8px; font-weight: 700; }
+  .progress-bar { height: 14px; background: #f3ece4; border-radius: 999px; overflow: hidden; margin-bottom: 20px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #ffc531, var(--primary)); border-radius: 999px; transition: width .4s; }
+  .q-num { color: var(--primary); font-family: 'Jua'; font-size: 20px; margin-bottom: 4px; text-align: center; }
+  .q-text { font-family: 'Jua'; font-size: 25px; line-height: 1.45; margin-bottom: 14px; word-break: keep-all; text-align: center; }
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .option {
+    display: flex; align-items: center; gap: 12px; text-align: left;
+    padding: 15px 18px; border: 3px solid var(--border); border-radius: 18px; background: #fff;
+    font-family: inherit; font-size: 17px; color: var(--text); cursor: pointer; transition: all .15s;
+    line-height: 1.5; word-break: keep-all;
+  }
+  .option .oe { font-size: 28px; flex-shrink: 0; }
+  .option:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); transform: scale(1.02); }
+  .option.selected { border-color: var(--primary); background: var(--primary); color: #fff; }
+  .option.correct { border-color: var(--green); background: #e6f8ee; }
+  .option.wrong { border-color: var(--red); background: #ffecec; animation: shake .4s; }
+  .option:disabled { cursor: default; }
+
+  /* ===== 2D 게임 필드 ===== */
+  .field {
+    position: relative; width: 100%; aspect-ratio: 600 / 440; border-radius: 22px; overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255,255,255,.9) 0 14%, transparent 15%),
+      repeating-linear-gradient(0deg, transparent 0 39px, rgba(240,220,195,.35) 39px 40px),
+      repeating-linear-gradient(90deg, transparent 0 39px, rgba(240,220,195,.35) 39px 40px),
+      #fffaf1;
+    border: 3px solid var(--border); touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  .field.grass {
+    background:
+      radial-gradient(circle at 20% 30%, rgba(255,255,255,.35) 0 8%, transparent 9%),
+      radial-gradient(circle at 75% 70%, rgba(255,255,255,.3) 0 7%, transparent 8%),
+      linear-gradient(#e7f7e1, #d5efcc);
+    border-color: #cfe8c6;
+  }
+  .player { position: absolute; display: flex; align-items: center; justify-content: center; z-index: 5; pointer-events: none; }
+  .player span { font-size: clamp(24px, 5.6vw, 36px); filter: drop-shadow(0 4px 2px rgba(0,0,0,.18)); display: inline-block; }
+  .player.walk span { animation: hop .28s infinite; }
+  .decor { position: absolute; font-size: clamp(14px, 3.4vw, 22px); opacity: .7; pointer-events: none; }
+
+  .station {
+    position: absolute; display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+    border: 3px solid var(--border); background: #fff; border-radius: 16px;
+    font-size: clamp(11px, 2.5vw, 15px); line-height: 1.35; word-break: keep-all;
+    box-shadow: 0 4px 0 #f0e2d0; overflow: hidden;
+  }
+  .station .se { font-size: clamp(20px, 4.8vw, 30px); flex-shrink: 0; }
+  .station.prev { border-color: var(--primary); background: var(--primary-soft); }
+  .station.hit { background: var(--primary); color: #fff; border-color: var(--primary-dark); animation: pop .35s; }
+
+  .item {
+    position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border-radius: 16px; background: rgba(255,255,255,.88); border: 3px solid #fff;
+    font-size: clamp(8px, 2vw, 12px); text-align: center; word-break: keep-all; line-height: 1.15; padding: 2px;
+    box-shadow: 0 3px 0 rgba(0,0,0,.08); transition: background .2s, transform .15s, box-shadow .15s, border-color .15s;
+  }
+  .item .ie { font-size: clamp(18px, 4.6vw, 28px); margin-bottom: 2px; }
+  .item.near { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(74,168,255,.4); transform: scale(1.1); z-index: 3; }
+  .item.got { background: var(--primary); color: #fff; border-color: var(--primary-dark); }
+  .item.got.near { border-color: var(--blue); }
+  .item.got::after {
+    content: "✓"; position: absolute; top: -9px; right: -9px; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--green); color: #fff; font-size: 13px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff;
+  }
+  .gate {
+    position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border-radius: 18px 18px 8px 8px; background: #d9d4cc; color: #fff; font-family: 'Jua';
+    font-size: clamp(10px, 2.4vw, 14px); border: 3px solid #bfb8ad; transition: all .3s;
+  }
+  .gate .ge { font-size: clamp(18px, 4.6vw, 28px); }
+  .gate.open { background: var(--green); border-color: #34a571; animation: glow 1.4s infinite; }
+
+  .toast {
+    position: absolute; left: 50%; top: 8px; transform: translateX(-50%);
+    background: rgba(51,50,63,.9); color: #fff; padding: 6px 14px; border-radius: 999px;
+    font-size: clamp(11px, 2.6vw, 14px); opacity: 0; transition: opacity .2s; z-index: 10; white-space: nowrap; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+  .field.grass .toast { top: 42px; }
+  .act-hint {
+    position: absolute; left: 50%; top: 8px; transform: translateX(-50%); display: none;
+    background: var(--blue); color: #fff; padding: 5px 14px; border-radius: 999px;
+    font-size: clamp(10px, 2.4vw, 13px); font-weight: 700; white-space: nowrap; z-index: 9; pointer-events: none;
+  }
+  .act-hint.show { display: block; animation: pop .25s; }
+
+  .dpad { display: grid; grid-template-columns: repeat(3, 58px); grid-template-rows: repeat(2, 50px); gap: 6px; justify-content: center; margin-top: 12px; }
+  .dpad button {
+    border: none; border-radius: 14px; background: #fff3e6; color: var(--primary-dark); font-size: 22px; cursor: pointer;
+    box-shadow: 0 4px 0 #f6d9bd; touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  .dpad button:active, .dpad button.on { transform: translateY(3px); box-shadow: 0 1px 0 #f6d9bd; background: var(--primary-soft); }
+  .dpad .up { grid-column: 2; grid-row: 1; }
+  .dpad .left { grid-column: 1; grid-row: 2; }
+  .dpad .down { grid-column: 2; grid-row: 2; }
+  .dpad .right { grid-column: 3; grid-row: 2; }
+  .pad-row { display: flex; justify-content: center; align-items: flex-end; gap: 18px; margin-top: 12px; }
+  .pad-row .dpad { margin-top: 0; }
+  .act-btn {
+    width: 86px; height: 86px; border: none; border-radius: 50%; background: var(--blue); color: #fff;
+    font-family: 'Jua'; font-size: 17px; box-shadow: 0 5px 0 #2f8de4; cursor: pointer; line-height: 1.1;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    touch-action: none; user-select: none; -webkit-user-select: none; transition: opacity .2s;
+  }
+  .act-btn span { font-size: 24px; }
+  .act-btn small { font-family: 'Noto Sans KR'; font-size: 10px; opacity: .9; margin-top: 2px; }
+  .act-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #2f8de4; }
+  .act-btn.dim { opacity: .45; }
+  .key-hint { text-align: center; font-size: 13px; color: var(--sub); margin-top: 10px; word-break: keep-all; }
+
+  .pick-count { text-align: center; font-weight: 700; color: var(--primary-dark); margin-bottom: 10px; }
+  .bag { display: flex; flex-wrap: wrap; gap: 6px; min-height: 40px; justify-content: center; align-items: center; margin: 14px 0; padding: 8px; border-radius: 16px; background: #fffaf3; }
+  .bag .empty { color: var(--sub); font-size: 14px; }
+  .chip { border: 2px solid var(--primary); background: #fff; color: var(--text); border-radius: 999px; padding: 4px 10px; font-family: inherit; font-size: 14px; cursor: pointer; }
+  .chip:hover { background: #ffecec; border-color: var(--red); }
+
+  /* 로딩 */
+  .spinner { width: 70px; height: 70px; margin: 30px auto 20px; border: 8px solid var(--primary-soft); border-top-color: var(--primary); border-radius: 50%; animation: spin .9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* 결과 */
+  .res-avatar { font-size: 80px; text-align: center; animation: pop .6s ease; }
+  .res-name { text-align: center; color: var(--sub); margin-bottom: 4px; }
+  .res-title { text-align: center; font-family: 'Jua'; font-size: 32px; margin-bottom: 8px; }
+  .badges { text-align: center; margin-bottom: 14px; }
+  .badge { display: inline-block; padding: 6px 14px; border-radius: 999px; color: #fff; font-weight: 700; font-size: 14px; margin: 3px; }
+  .res-desc { background: #fffaf3; border-radius: 18px; padding: 16px 18px; line-height: 1.8; word-break: keep-all; margin-bottom: 8px; }
+  .sec-title { font-family: 'Jua'; font-size: 22px; margin: 26px 0 12px; }
+  .chart { display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: grid; grid-template-columns: 110px 1fr 30px; align-items: center; gap: 10px; font-size: 14px; }
+  .bar-label { font-weight: 700; }
+  .bar-track { height: 18px; background: #f3f0ec; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; width: 0; border-radius: 999px; transition: width 1.1s cubic-bezier(.2,.8,.2,1); }
+  .bar-score { text-align: right; color: var(--sub); font-weight: 700; }
+  .jobs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .job { border: 3px solid var(--border); border-radius: 18px; padding: 14px; position: relative; }
+  .job .je { font-size: 34px; }
+  .job h3 { font-size: 19px; margin: 4px 0; word-break: keep-all; }
+  .job p { font-size: 13px; color: var(--sub); line-height: 1.6; word-break: keep-all; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #eaf4ff; color: #2f8de4; white-space: nowrap; }
+  .tag.future { background: #f3ebff; color: var(--purple); }
+  .job .tag { position: absolute; top: 12px; right: 12px; }
+
+  /* 미션 허브 */
+  .hub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+  .mcard {
+    position: relative; border: 3px solid var(--border); border-radius: 20px; background: #fff;
+    padding: 18px 8px 14px; cursor: pointer; font-family: inherit; text-align: center; transition: all .15s; color: var(--text);
+  }
+  .mcard:hover { transform: translateY(-4px); border-color: var(--primary); }
+  .mcard .me { font-size: 44px; }
+  .mcard h3 { font-size: 18px; margin: 6px 0 4px; word-break: keep-all; }
+  .mcard .mt { font-size: 12px; color: var(--sub); min-height: 18px; }
+  .mcard .ribbon { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--red); color: #fff; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+  .mcard.done { background: #f2fbf6; border-color: var(--green); }
+  .mcard .mstars { font-size: 15px; margin-top: 4px; min-height: 20px; }
+  .hub-info { text-align: center; font-weight: 700; margin-bottom: 18px; color: var(--primary-dark); }
+  .more-type { font-family: 'Jua'; font-size: 19px; margin: 22px 0 10px; display: flex; align-items: center; gap: 8px; }
+  .more-type .dotc { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+
+  /* 미션 공통 */
+  .m-head { text-align: center; margin-bottom: 18px; }
+  .m-head .me { font-size: 60px; }
+  .m-head .tag { margin-top: 4px; }
+  .m-role { background: #f2f8ff; border-radius: 18px; padding: 16px 18px; line-height: 1.8; margin-bottom: 20px; word-break: keep-all; }
+  .m-role b { color: var(--blue); }
+  .m-progress { text-align: center; color: var(--sub); font-weight: 700; margin-bottom: 8px; }
+  .m-q { font-family: 'Jua'; font-size: 24px; text-align: center; line-height: 1.5; margin-bottom: 20px; word-break: keep-all; }
+  .feedback { margin: 16px 0; padding: 14px 16px; border-radius: 16px; line-height: 1.7; word-break: keep-all; animation: pop .35s; }
+  .feedback.ok { background: #e6f8ee; }
+  .feedback.no { background: #fff3e6; }
+  .stars-big { font-size: 54px; text-align: center; letter-spacing: 6px; margin: 10px 0; animation: pop .6s; }
+  .react-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .react { border: 3px solid var(--border); border-radius: 18px; background: #fff; padding: 14px 4px; font-family: inherit; font-size: 14px; cursor: pointer; transition: all .15s; color: var(--text); }
+  .react span { font-size: 36px; display: block; }
+  .react:hover { border-color: var(--primary); transform: scale(1.05); }
+
+  /* 순서 맞추기 미션 */
+  .order-done { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .ostep { background: #e6f8ee; border-radius: 14px; padding: 10px 14px; display: flex; gap: 10px; align-items: center; word-break: keep-all; animation: pop .3s; }
+  .ostep .num { font-family: 'Jua'; color: var(--green); font-size: 20px; flex-shrink: 0; }
+  .order-empty { text-align: center; color: var(--sub); padding: 12px; border: 3px dashed var(--border); border-radius: 14px; }
+
+  /* 디자이너 미션 */
+  .mascot-stage { height: 220px; display: flex; align-items: center; justify-content: center; background: repeating-linear-gradient(45deg, #fff8ef, #fff8ef 12px, #fff3e4 12px, #fff3e4 24px); border-radius: 20px; margin-bottom: 8px; }
+  .mascot { position: relative; width: 130px; height: 130px; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: all .3s; box-shadow: inset -8px -10px 0 rgba(0,0,0,0.08); }
+  .mascot .face { font-size: 26px; line-height: 1.2; text-align: center; color: #33323f; font-weight: 700; }
+  .mascot .mitem { position: absolute; top: -34px; font-size: 44px; }
+  .mascot-name { text-align: center; font-family: 'Jua'; font-size: 22px; min-height: 30px; }
+  .mascot-slogan { text-align: center; color: var(--sub); min-height: 22px; margin-bottom: 10px; }
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ctrl { border: 3px solid var(--border); background: #fff; border-radius: 14px; min-width: 52px; height: 52px; font-size: 22px; cursor: pointer; padding: 0 10px; font-family: inherit; transition: all .15s; }
+  .ctrl.selected { border-color: var(--primary); background: var(--primary-soft); }
+  .swatch { width: 52px; height: 52px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 0 0 3px var(--border); cursor: pointer; }
+  .swatch.selected { box-shadow: 0 0 0 4px var(--primary); }
+
+  /* 가게 미션 */
+  .day-box { background: #fffaf0; border-radius: 18px; padding: 16px; text-align: center; margin-bottom: 16px; }
+  .day-box .weather { font-size: 50px; }
+  .shop-result { background: #f2f8ff; border-radius: 16px; padding: 14px 18px; line-height: 1.9; margin: 14px 0; animation: pop .4s; }
+  .shop-result .profit { font-family: 'Jua'; font-size: 22px; }
+  .plus { color: var(--green); } .minus { color: var(--red); }
+
+  /* 분류 미션 */
+  .book-now { text-align: center; padding: 20px; background: #fffaf0; border-radius: 20px; margin-bottom: 16px; }
+  .book-now .be { font-size: 60px; }
+  .book-now .bt { font-family: 'Jua'; font-size: 22px; word-break: keep-all; line-height: 1.4; }
+  .shelves { display: grid; gap: 10px; }
+  .shelf { border: 3px solid #d9c3a5; background: #fbf3e8; border-radius: 16px; padding: 12px 6px; cursor: pointer; font-family: inherit; color: var(--text); transition: all .15s; }
+  .shelf:hover { transform: scale(1.04); border-color: var(--primary); }
+  .shelf .sh { font-family: 'Jua'; font-size: 18px; word-break: keep-all; }
+  .shelf .sb { min-height: 34px; font-size: 22px; margin-top: 6px; word-break: break-all; }
+  .shelf.wrong { animation: shake .4s; border-color: var(--red); }
+
+  /* 꿈 카드 */
+  .done-list { display: grid; gap: 8px; }
+  .done-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fafafa; border-radius: 14px; padding: 12px 16px; flex-wrap: wrap; }
+  .dream-jobs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .djob { border: 3px solid var(--border); background: #fff; border-radius: 16px; padding: 10px 4px; cursor: pointer; font-family: inherit; font-size: 14px; color: var(--text); word-break: keep-all; }
+  .djob span { font-size: 28px; display: block; }
+  .djob.selected { border-color: var(--primary); background: var(--primary-soft); font-weight: 700; }
+  .djob.other { border-style: dashed; color: var(--blue); }
+  .djob.other.selected { border-color: var(--blue); background: #eef6ff; }
+
+  .other-box { margin-top: 14px; animation: fadeIn .3s; }
+  .ai-box { margin-top: 16px; background: #f2f8ff; border: 3px solid #d6e9ff; border-radius: 20px; padding: 18px; }
+  .ai-box .ai-title { font-family: 'Jua'; font-size: 20px; color: #2f8de4; margin-bottom: 6px; }
+  .ai-box p { font-size: 14px; color: var(--sub); line-height: 1.7; word-break: keep-all; margin-bottom: 10px; }
+  .ai-box textarea { height: 220px; font-size: 13px; background: #fff; border-color: #d6e9ff; color: #45445a; }
+
+  .dream-card {
+    border-radius: 28px; padding: 28px 22px; text-align: center;
+    background: linear-gradient(160deg, #fff7e8, #eef6ff);
+    border: 5px solid transparent;
+    background-clip: padding-box; position: relative; margin-bottom: 20px;
+    box-shadow: 0 0 0 5px #ffd29c;
+  }
+  .dc-top { font-size: 14px; color: var(--sub); letter-spacing: 2px; }
+  .dc-avatar { font-size: 80px; margin: 6px 0; }
+  .dc-name { font-family: 'Jua'; font-size: 28px; }
+  .dc-job { font-family: 'Jua'; font-size: 34px; color: var(--primary-dark); margin: 6px 0 10px; word-break: keep-all; }
+  .dc-box { background: rgba(255,255,255,0.8); border-radius: 16px; padding: 14px 16px; margin-top: 12px; text-align: left; line-height: 1.7; word-break: keep-all; }
+  .dc-box b { display: block; font-family: 'Jua'; font-size: 17px; font-weight: 400; color: var(--primary-dark); margin-bottom: 2px; }
+  .dc-date { font-size: 13px; color: var(--sub); margin-top: 14px; }
+
+  @media (max-width: 480px) {
+    .card { padding: 26px 14px; }
+    h1 { font-size: 29px; }
+    .q-text { font-size: 22px; }
+    .avatars { grid-template-columns: repeat(4, 1fr); }
+    .bar-row { grid-template-columns: 92px 1fr 26px; font-size: 13px; }
+    .station { padding: 4px 6px; gap: 4px; }
+    .pad-row { gap: 10px; }
+    .act-btn { width: 76px; height: 76px; }
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .steps, .no-print { display: none !important; }
+    .card { box-shadow: none; padding: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="steps hidden" id="steps"></div>
+  <div class="card">
+
+    <!-- 시작 -->
+    <section class="screen active" id="start">
+      <div class="big-emoji">🚀</div>
+      <h1>나의 꿈 찾기 대모험</h1>
+      <p class="lead">나는 어떤 사람일까? 어떤 일이 잘 어울릴까?<br>캐릭터를 움직여 질문에 답하고, 직업 미션을 직접 체험하고,<br>마지막엔 나만의 <b>꿈 카드</b>를 만들어 보아요!</p>
+      <p class="center mb"><span class="time-tag">⏰ 약 30분</span></p>
+      <button class="btn btn-primary" id="startBtn">모험 시작하기!</button>
+    </section>
+
+    <!-- 프로필 -->
+    <section class="screen" id="profile">
+      <h2>👋 먼저 나를 소개해 줘!</h2>
+      <div class="label">내 이름(별명)은?</div>
+      <input class="input" id="nameInput" maxlength="10" placeholder="예: 지우">
+      <div class="label">나를 닮은 캐릭터를 골라 줘 (게임에서 이 캐릭터로 움직여요!)</div>
+      <div class="avatars" id="avatars"></div>
+      <button class="btn btn-primary" id="profileNext" disabled>다음으로</button>
+    </section>
+
+    <!-- 단계 소개 (공용) -->
+    <section class="screen" id="stage">
+      <div class="big-emoji" id="stEmoji"></div>
+      <h2 id="stTitle"></h2>
+      <p class="lead" id="stDesc"></p>
+      <p class="center mb"><span class="time-tag" id="stTime"></span></p>
+      <button class="btn btn-primary" id="stBtn">시작!</button>
+    </section>
+
+    <!-- 1단계: 질문 게임 -->
+    <section class="screen" id="quiz">
+      <div class="progress-info"><span id="pText"></span><span id="pPct"></span></div>
+      <div class="progress-bar"><div class="progress-fill" id="pFill"></div></div>
+      <div class="q-num" id="qNum"></div>
+      <div class="q-text" id="qText"></div>
+      <div class="field" id="qField"></div>
+      <div class="dpad"></div>
+      <p class="key-hint">⌨️ 방향키(또는 W·A·S·D)로 캐릭터를 움직여서<br>마음에 드는 답 카드에 닿으면 선택돼요!</p>
+      <button class="btn btn-ghost" id="prevBtn">← 이전 질문으로</button>
+    </section>
+
+    <!-- 2단계: 활동 모으기 게임 -->
+    <section class="screen" id="picks">
+      <h2>💖 좋아하는 활동 모으기</h2>
+      <p class="lead" style="margin-bottom:12px">좋아하거나 해보고 싶은 활동 위에 올라가서<br><b>스페이스바</b>를 누르면 가방에 담겨요! (한 번 더 누르면 내려놔요)<br><b>3~5개</b>를 담고 <b>🚪 문</b>으로 나가요.</p>
+      <div class="pick-count" id="pickCount">0개 골랐어요</div>
+      <div class="field grass" id="pField"></div>
+      <div class="pad-row">
+        <div class="dpad"></div>
+        <button class="act-btn dim" id="actBtn"><span>✋</span>담기<small>스페이스바</small></button>
+      </div>
+      <div class="bag" id="bag"></div>
+      <button class="btn btn-primary" id="pickNext" disabled>결과 보러 가기</button>
+    </section>
+
+    <!-- 로딩 -->
+    <section class="screen" id="loading">
+      <div class="spinner"></div>
+      <h2>두근두근...</h2>
+      <p class="lead">나의 성향을 분석하고 있어요!</p>
+    </section>
+
+    <!-- 결과 -->
+    <section class="screen" id="result">
+      <div class="res-avatar" id="resAvatar"></div>
+      <div class="res-name" id="resName"></div>
+      <div class="res-title" id="resTitle"></div>
+      <div class="badges" id="resBadges"></div>
+      <div class="res-desc" id="resDesc"></div>
+      <div class="sec-title">📊 나의 성향 점수</div>
+      <div class="chart" id="chart"></div>
+      <div class="sec-title">💼 나와 어울리는 직업</div>
+      <div class="jobs" id="resJobs"></div>
+      <button class="btn btn-primary" id="toHub" style="margin-top:26px">추천 직업 체험하러 가기 🎒</button>
+    </section>
+
+    <!-- 미션 허브 -->
+    <section class="screen" id="hub">
+      <h2>🎒 직업 체험 센터</h2>
+      <p class="lead">나에게 추천된 직업 중에서 골라 미션에 도전해 봐!<br><b>3개 이상</b> 체험하면 꿈 카드를 만들 수 있어요.</p>
+      <div class="hub-info" id="hubInfo"></div>
+      <div class="hub-grid" id="hubGrid"></div>
+      <button class="btn btn-sub" id="moreToggle">🔎 다른 직업도 둘러보기</button>
+      <div id="moreBox" style="display:none"></div>
+      <button class="btn btn-primary" id="toDream" disabled style="margin-top:20px">꿈 카드 만들러 가기 ✨</button>
+    </section>
+
+    <!-- 미션 진행 -->
+    <section class="screen" id="mission"><div id="mBody"></div></section>
+
+    <!-- 꿈 카드 작성 -->
+    <section class="screen" id="dream">
+      <h2>✨ 꿈 카드 만들기</h2>
+      <div class="sec-title">🏅 내가 체험한 직업</div>
+      <div class="done-list" id="doneList"></div>
+      <div class="sec-title">🌟 되고 싶은 직업을 하나 골라 봐</div>
+      <div class="dream-jobs" id="dreamJobs"></div>
+
+      <!-- 원하는 직업이 없을 때 -->
+      <div class="other-box" id="otherBox" style="display:none">
+        <div class="label">✏️ 되고 싶은 직업을 직접 적어 줘 (아직 모르겠으면 비워 둬도 돼요)</div>
+        <input class="input" id="customJob" maxlength="15" placeholder="예: 우주 비행사">
+        <div class="ai-box">
+          <div class="ai-title">🤖 AI에게 물어보기</div>
+          <p>여기 없는 직업이 궁금하다면, 아래 질문지를 복사해서 ChatGPT나 Claude 같은 AI 채팅창에 붙여 넣어 보세요. 지금까지의 내 답과 좋아하는 활동을 보고 나에게 맞는 직업을 더 찾아 줄 거예요.<br><b>※ 선생님이나 부모님과 함께 사용해요!</b></p>
+          <textarea id="aiPrompt" readonly></textarea>
+          <button class="btn btn-blue" id="copyPrompt">📋 질문지 복사하기</button>
+        </div>
+      </div>
+
+      <div class="sec-title">💌 그 직업을 갖게 된 미래의 나에게 한마디</div>
+      <textarea id="msgInput" maxlength="80" placeholder="예: 꿈을 이뤘구나! 정말 멋져!"></textarea>
+      <div class="sec-title">💪 꿈을 위해 지금 할 수 있는 일</div>
+      <textarea id="planInput" maxlength="80" placeholder="예: 매일 책 10쪽 읽기"></textarea>
+      <button class="btn btn-primary" id="makeCard" style="margin-top:22px" disabled>꿈 카드 완성하기!</button>
+    </section>
+
+    <!-- 최종 꿈 카드 -->
+    <section class="screen" id="final">
+      <div class="dream-card" id="dreamCard"></div>
+      <button class="btn btn-primary no-print" onclick="window.print()">🖨️ 꿈 카드 인쇄하기</button>
+      <button class="btn btn-sub no-print" id="restart">처음부터 다시 하기</button>
+    </section>
+
+  </div>
+</div>
+
+<script>
+/* ==========================================================
+   데이터 영역 (질문, 활동, 유형, 직업, 미션을 여기서 수정)
+   ========================================================== */
+
+const AVATARS = ["🐶","🐱","🐰","🦊","🐼","🐯","🦁","🐸","🐧","🦄","🐻","🐨"];
+
+// 1단계 질문 15개 (선택지마다 성향 점수)
+const QUESTIONS = [
+  { q: "쉬는 시간에 나는 주로?", o: [
+    ["🧱","블록이나 종이접기로 뭔가 만들어요",{R:2}],
+    ["📖","신기한 책이나 백과사전을 봐요",{I:2}],
+    ["🎨","그림을 그리거나 노래를 흥얼거려요",{A:2}],
+    ["🗣️","친구들이랑 수다를 떨어요",{S:2}] ]},
+  { q: "모둠 활동에서 내가 하고 싶은 역할은?", o: [
+    ["📣","앞에서 이끄는 모둠장",{E:2}],
+    ["🔍","궁금한 걸 찾아보는 자료 조사",{I:2}],
+    ["📋","기록하고 깔끔하게 정리하기",{C:2}],
+    ["🤝","친구들 의견을 모으고 도와주기",{S:2}] ]},
+  { q: "아끼는 장난감이 고장 났어요!", o: [
+    ["🔧","직접 뜯어보고 고쳐 봐요",{R:2}],
+    ["🤔","왜 고장 났는지 곰곰이 생각해요",{I:2}],
+    ["✨","고장 난 부분을 새롭게 꾸며요",{A:2}],
+    ["📄","설명서를 찾아 순서대로 확인해요",{C:2}] ]},
+  { q: "가장 기분 좋은 칭찬은?", o: [
+    ["💖","\"네 덕분에 기분이 좋아졌어!\"",{S:2}],
+    ["🌈","\"생각이 정말 기발하다!\"",{A:2}],
+    ["👍","\"정말 꼼꼼하구나!\"",{C:2}],
+    ["🏆","\"역시 우리 대장이야!\"",{E:2}] ]},
+  { q: "학교 축제에서 해보고 싶은 것은?", o: [
+    ["🎤","무대 위 사회자",{E:2}],
+    ["🖌️","포스터와 무대 꾸미기",{A:2}],
+    ["🧪","과학 체험 부스 운영",{I:2}],
+    ["🍪","손님 안내하고 간식 나눠주기",{S:2}] ]},
+  { q: "내 책상은 어떤 모습?", o: [
+    ["📚","항상 반듯하게 정리되어 있어요",{C:2}],
+    ["🖼️","좋아하는 스티커와 그림으로 꾸몄어요",{A:2}],
+    ["🔩","만들다 만 물건들이 가득해요",{R:2}],
+    ["🔭","책이랑 관찰 도구가 쌓여 있어요",{I:2}] ]},
+  { q: "현장 체험 학습에서 제일 신나는 건?", o: [
+    ["🧗","신나게 뛰어놀고 몸 쓰기",{R:2}],
+    ["🐞","곤충이나 식물 관찰하기",{I:2}],
+    ["📸","예쁜 풍경 사진 찍기",{A:2}],
+    ["👫","친구들과 게임하며 어울리기",{S:2}] ]},
+  { q: "용돈이 생기면 나는?", o: [
+    ["🐷","계획을 세워서 차곡차곡 저금해요",{C:2}],
+    ["🎁","친구나 가족 선물을 사요",{S:2}],
+    ["🏪","이걸로 돈을 더 불릴 방법을 생각해요",{E:2}],
+    ["🧰","만들기 재료를 사요",{R:2}] ]},
+  { q: "새 보드게임을 시작할 때 나는?", o: [
+    ["📜","규칙 설명서를 꼼꼼히 읽어요",{C:2}],
+    ["🎲","일단 해보면서 익혀요",{R:2}],
+    ["🧩","이기는 방법을 연구해요",{I:2}],
+    ["👑","1등이 목표! 친구들을 이끌어요",{E:2}] ]},
+  { q: "친구가 속상해서 울고 있어요.", o: [
+    ["🫂","옆에 앉아 이야기를 들어줘요",{S:2}],
+    ["🧐","무슨 일인지 알아내서 해결해요",{I:2}],
+    ["😜","웃긴 그림을 그려서 웃게 해줘요",{A:2}],
+    ["🙌","선생님께 알리고 같이 방법을 찾아요",{E:1,S:1}] ]},
+  { q: "숙제를 할 때 나는?", o: [
+    ["🗓️","계획표대로 차근차근 해요",{C:2}],
+    ["💡","나만의 방식으로 독특하게 해요",{A:2}],
+    ["🔎","모르는 건 끝까지 찾아봐요",{I:2}],
+    ["⚡","빨리 끝내고 다른 도전을 해요",{E:2}] ]},
+  { q: "가장 좋아하는 과목은?", o: [
+    ["⚽","체육이나 실과",{R:2}],
+    ["🔬","과학이나 수학",{I:2}],
+    ["🎵","음악이나 미술",{A:2}],
+    ["💬","국어나 사회",{S:1,E:1}] ]},
+  { q: "어른이 되면 어디에서 일하고 싶나요?", o: [
+    ["🏞️","밖에서 몸을 움직이며",{R:2}],
+    ["🏫","사람들을 만나는 곳에서",{S:2}],
+    ["🏢","깔끔한 사무실에서",{C:2}],
+    ["🚀","내가 만든 회사에서",{E:2}] ]},
+  { q: "새로운 걸 배울 때 나는?", o: [
+    ["🙌","직접 손으로 해봐야 알아요",{R:2}],
+    ["📖","원리를 이해해야 속이 시원해요",{I:2}],
+    ["👣","순서대로 차근차근 배워요",{C:2}],
+    ["🎭","상상하며 재미있게 배워요",{A:2}] ]},
+  { q: "하루를 마치며 가장 뿌듯한 순간은?", o: [
+    ["🏅","목표를 이뤘을 때",{E:2}],
+    ["🖼️","멋진 작품을 완성했을 때",{A:2}],
+    ["😊","누군가 나 덕분에 웃었을 때",{S:2}],
+    ["✅","계획한 일을 다 지켰을 때",{C:2}] ]}
+];
+
+// 2단계 활동 카드 (고르면 해당 유형 +2점)
+const ACTIVITIES = [
+  ["🔨","만들기·조립","R"],["🌱","식물 키우기","R"],["⚽","운동하기","R"],
+  ["🔬","과학 실험","I"],["🧩","퍼즐·수수께끼","I"],["🌌","별·우주 관찰","I"],
+  ["🎨","그림 그리기","A"],["🎹","악기 연주","A"],["✍️","이야기 짓기","A"],
+  ["👶","동생 돌봐주기","S"],["💌","친구 고민 듣기","S"],["🐶","동물 돌보기","S"],
+  ["🎤","발표하기","E"],["🏪","물건 팔아보기","E"],["🗳️","반장 선거 나가기","E"],
+  ["🗂️","물건 정리하기","C"],["🧮","계산하기","C"],["🏷️","카드·스티커 모으기","C"]
+];
+
+// 6가지 성향 (홀랜드 RIASEC 이론 참고)
+// jobs 순서: [대표1, 대표2, AI 직업, 미래 직업, 대표3, 대표4]
+//  → 결과 추천 6개 = 1위 유형 앞 4개 + 2위 유형의 대표1·AI 직업
+const TYPES = {
+  R: { name:"현실형", kid:"뚝딱뚝딱 만능손", color:"var(--R)",
+    desc:"말보다 행동이 먼저! 손으로 직접 만들고 고치고, 몸을 움직이며 결과를 눈으로 확인할 때 가장 신나는 친구예요.",
+    jobs:["mechanic","roboticist","selfdriving","moonbase","firefighter","chef"] },
+  I: { name:"탐구형", kid:"궁금증 탐험가", color:"var(--I)",
+    desc:"\"왜 그럴까?\"가 입버릇! 궁금한 건 끝까지 파고들고, 원리를 알아냈을 때 짜릿함을 느끼는 친구예요.",
+    jobs:["scientist","doctor","airesearcher","astrobiologist","programmer","paleontologist"] },
+  A: { name:"예술형", kid:"반짝반짝 상상가", color:"var(--A)",
+    desc:"상상력이 무한대! 남들과 다른 아이디어로 그림, 음악, 이야기를 만들며 나를 표현하는 걸 좋아하는 친구예요.",
+    jobs:["chardesigner","creator","aiart","metaverse","writer","gamedesigner"] },
+  S: { name:"사회형", kid:"마음 따뜻 친구", color:"var(--S)",
+    desc:"친구 마음을 누구보다 잘 알아주는 따뜻한 친구! 다른 사람을 돕고 함께할 때 가장 행복해요.",
+    jobs:["teacher","counselor","carebot","spaceguide","nurse","socialworker"] },
+  E: { name:"진취형", kid:"씩씩한 리더", color:"var(--E)",
+    desc:"목표가 생기면 불타오르는 친구! 앞장서서 친구들을 이끌고, 새로운 도전을 즐기는 타고난 리더예요.",
+    jobs:["ceo","pd","aiplanner","dronetaxi","lawyer","marketer"] },
+  C: { name:"관습형", kid:"꼼꼼 정리왕", color:"var(--C)",
+    desc:"계획 세우기와 정리의 달인! 차근차근 정확하게 일을 해내서 모두가 믿고 맡기는 든든한 친구예요.",
+    jobs:["librarian","accountant","datacurator","spacedebris","official","atc"] }
+};
+const ORDER = ["R","I","A","S","E","C"];
+const TAG = { ai:"🤖 AI 직업", future:"🔮 미래 직업" };
+
+/* ----------------------------------------------------------
+   직업 36개 + 직업마다 체험 미션
+   미션 종류(kind):
+   - choice : 상황 퀴즈 (qs: [{q, o:[선택지], a:정답 번호, e:설명}])
+   - order  : 순서 맞추기 (steps: 올바른 순서대로 [이모지, 내용])
+   - sort   : 분류하기 (bins: {키:[이모지, 이름]}, items: [이모지, 내용, 정답 키], ask: 질문)
+   - design : 캐릭터 꾸미기 / shop : 가게 운영 (전용 미션)
+   ---------------------------------------------------------- */
+const JOBS = {
+  /* ===== 현실형 R ===== */
+  mechanic: { e:"🔧", n:"자동차 정비사", d:"고장 난 자동차를 고쳐요", t:"R", m:{ kind:"choice",
+    role:"<b>자동차 정비사</b>는 고장 난 자동차를 살펴보고 알맞은 도구로 고쳐요. 손님이 안전하게 운전할 수 있도록 꼼꼼하게 점검하는 것도 중요한 일이에요!",
+    mission:"고장 난 자동차 5대가 정비소에 왔어요. 알맞은 해결 방법을 골라 주세요!",
+    qs:[
+      { q:"🛞 타이어 바람이 빠졌어요!", o:["🔨 망치","💨 공기 펌프","🖌️ 붓","🔍 돋보기"], a:1, e:"공기 펌프로 타이어에 바람을 넣어요. 바람이 적당해야 안전해요." },
+      { q:"🔩 바퀴 나사가 헐거워졌어요!", o:["✂️ 가위","🧴 풀","🔧 렌치(스패너)","📏 자"], a:2, e:"렌치로 나사를 단단히 조여요. 나사가 풀리면 정말 위험해요!" },
+      { q:"🔋 배터리가 다 닳아 시동이 안 걸려요!", o:["🔌 배터리 충전하기","🧹 차 청소하기","☂️ 우산 씌우기","🎵 음악 틀기"], a:0, e:"배터리를 충전하거나 새것으로 바꾸면 시동이 다시 걸려요." },
+      { q:"💡 밤에 앞을 비추는 전조등이 안 켜져요!", o:["💦 물 뿌리기","🩹 테이프 붙이기","🙈 그냥 두기","💡 새 전구로 바꾸기"], a:3, e:"전구가 수명을 다했을 수 있어요. 새 전구로 교체해요!" },
+      { q:"✅ 수리를 다 했어요! 손님께 돌려드리기 전에?", o:["🚗 바로 보내기","🔎 다시 한번 안전 점검하기","📸 사진만 찍기","😴 쉬기"], a:1, e:"정비사는 마지막까지 꼼꼼하게 점검해요. 손님의 안전이 가장 중요하니까요!" } ] } },
+
+  roboticist: { e:"🤖", n:"로봇 공학자", d:"로봇을 설계하고 만들어요", t:"R", m:{ kind:"order",
+    role:"<b>로봇 공학자</b>는 사람을 돕는 로봇을 설계하고, 부품을 조립하고, 프로그램을 넣어 움직이게 만들어요.",
+    mission:"교실 청소를 도와줄 로봇을 만들 거예요. 로봇을 만드는 순서대로 골라 주세요!",
+    steps:[["🧠","어떤 일을 하는 로봇을 만들지 정하기"],["📐","로봇 설계도 그리기"],["🔩","부품을 조립해서 몸체 만들기"],["💻","움직이는 프로그램 넣기"],["🧪","시험해 보고 문제를 고치기"]],
+    done:"로봇 공학자는 한 번에 완성하지 않아요. 시험하고 고치기를 여러 번 반복해요!" } },
+
+  selfdriving: { e:"🚘", n:"자율주행차 엔지니어", d:"스스로 달리는 자동차의 AI를 만들어요", t:"R", tag:"ai", m:{ kind:"choice",
+    role:"<b>자율주행차 엔지니어</b>는 카메라와 센서로 주변을 보고, AI가 스스로 판단해서 안전하게 달리는 자동차를 만들어요.",
+    mission:"우리가 만든 자율주행차가 도로 시험을 해요. AI가 올바르게 행동하도록 도와주세요!",
+    qs:[
+      { q:"🚦 신호등이 빨간불로 바뀌었어요!", o:["💨 더 빨리 지나가기","🛑 정지선에 멈추기","📢 경적 울리기","↪️ 옆 차선으로 피하기"], a:1, e:"자율주행차도 교통 규칙을 꼭 지켜야 해요. 빨간불엔 멈춰요!" },
+      { q:"👀 자율주행차는 주변을 무엇으로 볼까요?", o:["🪞 백미러만","🎵 라디오","📷 카메라와 여러 센서","🗺️ 종이 지도"], a:2, e:"카메라, 레이더 같은 센서로 사람, 차, 신호등을 알아봐요." },
+      { q:"⚽ 공을 쫓아 어린이가 도로로 뛰어들었어요!", o:["🛑 바로 속도를 줄이고 멈추기","🚗 그대로 지나가기","🎶 음악 크게 틀기","📢 경적만 울리기"], a:0, e:"사람의 안전이 가장 먼저예요. 위험을 발견하면 바로 멈춰야 해요." },
+      { q:"🧠 자율주행 AI를 더 똑똑하게 만들려면?", o:["☀️ 맑은 날 사진만 보여주기","❌ 아무것도 안 하기","1️⃣ 한 번만 보여주기","🌧️ 비·눈·밤 등 다양한 도로 상황을 많이 학습시키기"], a:3, e:"AI는 다양한 상황을 많이 배울수록 처음 보는 상황에서도 잘 판단해요." } ] } },
+
+  moonbase: { e:"🌕", n:"달 기지 건축가", d:"달에 사람이 살 수 있는 기지를 지어요", t:"R", tag:"future", m:{ kind:"choice",
+    role:"<b>달 기지 건축가</b>는 공기도 없고 아주 춥고 더운 달에서 사람이 안전하게 지낼 수 있는 집과 연구소를 지어요. 미래에 생길지도 모르는 직업이에요!",
+    mission:"달에 첫 번째 우주 기지를 짓게 되었어요. 기지를 안전하게 설계해 주세요!",
+    qs:[
+      { q:"🌑 달에는 숨 쉴 공기가 없어요. 기지에 꼭 필요한 것은?", o:["🏊 수영장","🫁 공기를 만들고 새지 않게 막는 장치","🪟 아주 큰 창문만","🎠 놀이기구"], a:1, e:"기지 안에 공기를 만들어 채우고, 밖으로 새지 않도록 꽉 막아야 해요." },
+      { q:"☄️ 작은 운석이 떨어질 수 있어요. 기지를 어떻게 지킬까요?", o:["⛺ 얇은 천막 치기","📰 신문지로 덮기","🧱 두꺼운 벽과 달의 흙으로 덮어 보호하기","🙈 그냥 두기"], a:2, e:"두꺼운 벽과 흙이 운석과 해로운 우주 방사선을 막아 줘요." },
+      { q:"🚀 지구에서 재료를 다 가져가면 너무 비싸요. 좋은 방법은?", o:["🌕 달의 흙으로 벽돌을 만들어 쓰기","😢 기지 짓기 포기하기","🌳 나무를 베어 쓰기","📦 그래도 전부 가져가기"], a:0, e:"그 자리에 있는 재료를 활용하면 훨씬 적게 실어 나를 수 있어요." },
+      { q:"🌡️ 달은 낮엔 아주 뜨겁고 밤엔 아주 추워요. 필요한 것은?", o:["👕 반팔 옷","🌬️ 선풍기 하나","❌ 아무것도 필요 없어요","🛡️ 안쪽 온도를 지켜 주는 단열 장치"], a:3, e:"단열 장치가 바깥의 뜨거움과 추위를 막아 안을 따뜻하게 지켜요." } ] } },
+
+  firefighter: { e:"🧑‍🚒", n:"소방관", d:"불을 끄고 사람을 구해요", t:"R", m:{ kind:"choice",
+    role:"<b>소방관</b>은 불을 끄고, 위험에 빠진 사람을 구하고, 사고를 예방하는 일을 해요. 튼튼한 체력과 침착함이 중요해요!",
+    mission:"소방서에 출동 벨이 울렸어요! 소방관이 되어 올바른 행동을 골라 주세요.",
+    qs:[
+      { q:"🔔 불이 났다는 신고가 들어왔어요! 가장 먼저 할 일은?", o:["🍱 밥부터 먹기","🧑‍🚒 장비를 갖추고 재빨리 출동하기","☎️ 전화 끊기","📺 뉴스 보기"], a:1, e:"소방관은 신고를 받으면 보호 장비를 갖추고 바로 출동해요." },
+      { q:"🌫️ 건물 안에 연기가 가득해요. 사람들에게 알려 줄 대피 방법은?", o:["🛗 엘리베이터 타기","🙈 숨어 있기","🧎 자세를 낮추고 코와 입을 막고 계단으로 대피하기","🏃 위층으로 올라가기"], a:2, e:"연기는 위로 올라가요. 자세를 낮추고 젖은 수건 등으로 코와 입을 막아요. 불이 나면 엘리베이터는 타지 않아요!" },
+      { q:"🔥 작은 불이 났을 때 쓰는 도구는?", o:["🧯 소화기","🌬️ 선풍기","🪭 부채","📰 신문지"], a:0, e:"소화기는 작은 불을 빨리 끌 수 있는 도구예요. 큰 불이면 바로 대피하고 119에 신고해요." },
+      { q:"🚒 출동이 없는 날 소방관은 무엇을 할까요?", o:["😴 하루 종일 잠만 자요","🏠 집에 가요","🎮 게임만 해요","💪 훈련하고 장비를 점검해요"], a:3, e:"언제 출동할지 모르니 늘 훈련하고 장비를 점검해요. 화재 예방 교육도 해요!" } ] } },
+
+  chef: { e:"👩‍🍳", n:"요리사", d:"맛있는 요리를 만들어요", t:"R", m:{ kind:"order",
+    role:"<b>요리사</b>는 재료를 고르고 손질해서 맛있고 깨끗한 음식을 만들어요. 순서와 위생을 지키는 게 아주 중요해요!",
+    mission:"소풍 도시락으로 김밥을 만들어요. 만드는 순서대로 골라 주세요!",
+    steps:[["🧼","손을 깨끗이 씻기"],["🥕","재료를 씻고 손질하기"],["🍚","김 위에 밥을 얇게 펴기"],["🥒","재료를 올리고 돌돌 말기"],["🔪","먹기 좋게 썰어서 담기"]],
+    done:"요리사는 손 씻기부터! 깨끗해야 맛있는 음식이 돼요." } },
+
+  /* ===== 탐구형 I ===== */
+  scientist: { e:"🔬", n:"과학자", d:"실험으로 새 사실을 밝혀요", t:"I", m:{ kind:"choice",
+    role:"<b>과학자</b>는 궁금한 것을 질문하고, 실험과 관찰로 답을 찾아요. 실험 결과를 꼼꼼히 기록하고 비교하는 것이 과학자의 비밀 무기예요!",
+    mission:"과학 연구소에 도착했어요! 5개의 과학 수수께끼를 풀어 주세요.",
+    qs:[
+      { q:"🧊 얼음이 가장 빨리 녹는 곳은?", o:["❄️ 냉동실 안","📦 그늘진 상자 속","☀️ 햇빛 드는 창가","🧊 얼음물 속"], a:2, e:"햇빛의 열에너지가 얼음을 빨리 녹여요." },
+      { q:"🪵 물에 넣으면 둥둥 뜨는 것은?", o:["🪵 나무 블록","🔩 쇠못","🪨 돌멩이","🪙 동전"], a:0, e:"나무는 같은 크기의 물보다 가벼워서 물에 떠요." },
+      { q:"🌱 어떤 비료가 식물을 더 잘 자라게 할지 알아보려면?", o:["두 화분을 다른 장소에 둔다","비료만 다르게 하고 나머지 조건은 똑같이 한다","물을 한쪽에만 준다","아무 화분이나 하나만 키운다"], a:1, e:"알고 싶은 조건 하나만 바꾸고 나머지는 똑같이! 이게 공정한 실험이에요." },
+      { q:"🌙 달의 모양이 매일 조금씩 달라 보이는 이유는?", o:["달이 실제로 깨져서","구름이 가려서","달이 햇빛을 받는 부분이 다르게 보여서","달이 작아졌다 커져서"], a:2, e:"달은 스스로 빛나지 않고 햇빛을 반사해요. 위치에 따라 빛나는 부분이 달라 보여요." },
+      { q:"📒 과학자가 실험 결과를 꼭 기록하는 이유는?", o:["선생님께 혼나지 않으려고","글씨 연습을 하려고","공책을 채우려고","나중에 비교하고 다시 확인하려고"], a:3, e:"기록이 있어야 결과를 비교하고, 다른 사람도 똑같이 확인해 볼 수 있어요." } ] } },
+
+  doctor: { e:"🩺", n:"의사", d:"아픈 사람을 진찰하고 치료해요", t:"I", m:{ kind:"choice",
+    role:"<b>의사</b>는 환자의 이야기를 듣고 몸을 살펴서 어디가 아픈지 알아내고, 알맞게 치료해요.",
+    mission:"오늘은 동네 병원의 의사 선생님! 환자들을 잘 돌봐 주세요.",
+    qs:[
+      { q:"🤒 열이 나는 환자가 왔어요. 먼저 할 일은?", o:["💉 바로 주사 놓기","🗣️ 어디가 언제부터 아픈지 묻고 진찰하기","🏠 그냥 집에 보내기","📸 사진만 찍기"], a:1, e:"정확히 치료하려면 먼저 이야기를 듣고 꼼꼼히 진찰해야 해요." },
+      { q:"🩺 청진기로 듣는 소리는?", o:["🎵 음악 소리","🦶 발소리","💓 심장과 폐(숨) 소리","📻 라디오"], a:2, e:"청진기로 심장 뛰는 소리와 숨 쉬는 소리를 들어 몸 상태를 살펴요." },
+      { q:"💊 약을 처방할 때 꼭 알려 줄 것은?", o:["⏰ 언제, 얼마나 먹어야 하는지","🎨 약 색깔만","💰 약값만","❌ 아무것도 안 알려 줘요"], a:0, e:"약은 정해진 때에 정해진 만큼 먹어야 효과가 있고 안전해요." },
+      { q:"🦠 병원에서 병균이 퍼지지 않게 의사가 자주 하는 것은?", o:["🏃 뛰어다니기","🎤 노래 부르기","😴 낮잠 자기","🧼 손을 자주 깨끗이 씻기"], a:3, e:"손 씻기는 병균을 막는 가장 쉽고 중요한 방법이에요." } ] } },
+
+  airesearcher: { e:"🧠", n:"AI 연구원", d:"더 똑똑하고 안전한 AI를 연구해요", t:"I", tag:"ai", m:{ kind:"choice",
+    role:"<b>AI 연구원</b>은 컴퓨터가 데이터를 보고 스스로 배우는 방법을 연구해요. AI가 정확하면서도 모두에게 공정하고 안전하도록 만드는 것도 중요한 일이에요!",
+    mission:"사진 속 동물을 알아보는 AI를 만들어요. 연구원이 되어 올바른 방법을 골라 주세요!",
+    qs:[
+      { q:"🐱 AI가 고양이를 알아보게 하려면?", o:["🐶 강아지 사진만 보여주기","🖼️ 다양한 고양이 사진을 많이 보여주며 학습시키기","🗣️ 말로만 설명하기","1️⃣ 사진 한 장만 보여주기"], a:1, e:"AI는 많은 예시(데이터)를 보면서 공통점을 스스로 찾아 배워요." },
+      { q:"🤔 AI가 강아지를 고양이라고 틀렸어요!", o:["🔌 컴퓨터를 꺼 버린다","😡 화낸다","🔍 어떤 데이터가 부족했는지 살펴보고 다시 학습시킨다","🙈 그냥 둔다"], a:2, e:"틀린 이유를 찾고 데이터를 보충해서 다시 학습시키면 AI가 좋아져요." },
+      { q:"📊 AI가 정말 잘하는지 확인하려면?", o:["🆕 학습에 쓰지 않은 새 사진으로 시험해 본다","🔁 연습한 사진을 또 보여준다","🙏 그냥 믿는다","🎲 아무렇게나 정한다"], a:0, e:"처음 보는 문제로 시험해야 진짜 실력을 알 수 있어요. 시험 문제를 미리 보면 안 되는 것과 같아요!" },
+      { q:"⚖️ 좋은 AI 연구원이 꼭 생각하는 것은?", o:["⚡ 무조건 빠르기만 하면 돼요","💰 비싸게 팔기","🤫 아무도 모르게 비밀로","🤝 AI가 모두에게 공정하고 안전한지"], a:3, e:"AI는 많은 사람이 쓰기 때문에 누구에게나 공정하고 안전해야 해요." } ] } },
+
+  astrobiologist: { e:"👽", n:"우주 생물학자", d:"다른 행성에서 생명체를 찾아요", t:"I", tag:"future", m:{ kind:"choice",
+    role:"<b>우주 생물학자</b>는 지구 밖 다른 행성이나 위성에 생명체가 있는지 연구해요. 미래에는 직접 다른 행성에 가서 조사하게 될지도 몰라요!",
+    mission:"우주 탐사 연구팀에 들어왔어요. 외계 생명체를 찾는 퀴즈를 풀어 주세요!",
+    qs:[
+      { q:"🪐 다른 행성에서 생명체를 찾을 때 가장 먼저 찾아보는 것은?", o:["💧 물","🪙 금","🍭 사탕","🧴 플라스틱"], a:0, e:"우리가 아는 모든 생명체는 물이 필요해요. 그래서 물의 흔적을 먼저 찾아요." },
+      { q:"🔭 아주 멀리 있는 행성을 관찰하는 도구는?", o:["🔍 돋보기","🪞 거울","🛰️ 우주 망원경","👓 안경"], a:2, e:"우주 망원경은 공기에 방해받지 않고 아주 먼 곳까지 볼 수 있어요." },
+      { q:"🧊 아주 추운 남극 얼음 속에도 사는 미생물이 있어요. 이것이 알려 주는 것은?", o:["❄️ 추우면 생물은 모두 살 수 없다","🦠 생명은 생각보다 힘든 곳에서도 살 수 있다","🍧 얼음은 맛있다","🐧 남극엔 펭귄만 산다"], a:1, e:"힘든 환경에서 사는 생물을 보면, 다른 행성에도 생명이 있을 가능성을 상상해 볼 수 있어요." },
+      { q:"🚀 다른 행성에 탐사선을 보낼 때 조심할 것은?", o:["🎨 예쁘게 색칠하기","🎵 음악 넣기","📦 아무거나 실어 보내기","🧽 지구의 세균이 묻어 가지 않게 깨끗이 소독하기"], a:3, e:"지구의 세균이 묻어 가면 그 행성의 생명체인지 지구에서 간 건지 헷갈릴 수 있어요." } ] } },
+
+  programmer: { e:"💻", n:"프로그래머", d:"코드로 앱과 게임을 만들어요", t:"I", m:{ kind:"order",
+    role:"<b>프로그래머</b>는 컴퓨터가 알아들을 수 있도록 할 일을 순서대로 적은 명령(코드)을 만들어요. 순서가 하나만 틀려도 결과가 엉망이 될 수 있어요!",
+    mission:"라면 끓이는 로봇에게 줄 명령을 만들어요. 로봇이 따라 할 순서대로 골라 주세요!",
+    steps:[["💧","냄비에 물 붓기"],["🔥","물 끓이기"],["🍜","면과 스프 넣기"],["⏱️","정해진 시간 동안 기다리기"],["🥢","그릇에 옮겨 담기"]],
+    done:"이렇게 순서대로 정리한 명령을 '알고리즘'이라고 해요. 프로그래머의 기본기예요!" } },
+
+  paleontologist: { e:"🦖", n:"고생물학자", d:"화석으로 옛날 생물을 연구해요", t:"I", m:{ kind:"sort",
+    role:"<b>고생물학자</b>는 땅속에서 찾은 화석을 연구해서 아주 먼 옛날 생물이 어떻게 생기고 어디서 살았는지 알아내요.",
+    mission:"박물관에 새 화석이 들어왔어요. 각 생물이 어디에서 살았는지 분류해 주세요!",
+    ask:"이 생물은 어디에서 살았을까?",
+    bins:{ land:["🌋","땅"], sea:["🌊","바다"], sky:["☁️","하늘"] },
+    items:[["🦖","티라노사우루스","land"],["🦕","브라키오사우루스","land"],["🦴","트리케라톱스","land"],
+           ["🐚","암모나이트","sea"],["🦈","메갈로돈 (거대 상어)","sea"],["🐢","플레시오사우루스","sea"],
+           ["🦅","프테라노돈","sky"],["🪶","시조새","sky"],["🦇","케찰코아틀루스 (거대 익룡)","sky"]] } },
+
+  /* ===== 예술형 A ===== */
+  chardesigner: { e:"🎨", n:"캐릭터 디자이너", d:"귀여운 캐릭터를 만들어요", t:"A", m:{ kind:"design",
+    role:"<b>캐릭터 디자이너</b>는 모양, 색깔, 표정, 소품을 정해 사람들이 좋아할 캐릭터를 만들어요. 이름과 성격까지 정하면 캐릭터가 살아 움직이는 것 같죠!",
+    mission:"우리 학교 마스코트 캐릭터를 디자인해 주세요!" } },
+
+  creator: { e:"🎬", n:"영상 크리에이터", d:"재미있는 영상을 만들어요", t:"A", m:{ kind:"order",
+    role:"<b>영상 크리에이터</b>는 아이디어를 떠올리고, 촬영하고, 편집해서 사람들이 즐길 수 있는 영상을 만들어요.",
+    mission:"'우리 반 화분 키우기' 영상을 만들어요. 영상 만드는 순서대로 골라 주세요!",
+    steps:[["💡","어떤 영상을 만들지 아이디어 정하기"],["📝","대본과 장면 계획 쓰기"],["🎥","촬영하기"],["✂️","편집하고 자막 넣기"],["🔍","올리기 전에 친구 얼굴·이름이 나오지 않았는지 확인하기"]],
+    done:"영상을 올리기 전에는 허락 없이 다른 사람 얼굴이나 개인 정보가 나오지 않았는지 꼭 확인해요!" } },
+
+  aiart: { e:"🖼️", n:"AI 아트 디렉터", d:"AI와 함께 그림과 영상을 만들어요", t:"A", tag:"ai", m:{ kind:"choice",
+    role:"<b>AI 아트 디렉터</b>는 AI에게 원하는 그림을 잘 설명하고, AI가 만든 결과를 고르고 다듬어서 멋진 작품으로 완성해요. 정직함과 저작권 지키기도 중요해요!",
+    mission:"학교 축제 포스터를 AI와 함께 만들어요. 아트 디렉터가 되어 판단해 주세요!",
+    qs:[
+      { q:"✍️ AI에게 그림을 부탁할 때 더 좋은 설명은?", o:["\"그림 그려 줘\"","\"노을 지는 운동장에서 친구들이 풍선을 날리는 그림, 밝은 수채화 느낌\"","\"아무거나\"","\"몰라\""], a:1, e:"무엇을, 어디서, 어떤 느낌으로 원하는지 자세히 말할수록 AI가 잘 만들어요." },
+      { q:"🖐️ AI가 그린 그림 속 사람의 손가락이 6개예요!", o:["😅 그냥 그대로 쓰기","🙈 숨기고 발표하기","🔍 틀린 부분을 찾아 고치거나 다시 요청하기","🗑️ 포스터 만들기 포기"], a:2, e:"AI도 실수를 해요. 결과를 꼼꼼히 살피고 고치는 게 아트 디렉터의 일이에요." },
+      { q:"©️ 유명 작가의 그림을 AI로 똑같이 따라 만들어도 될까요?", o:["🚫 작가의 허락 없이 따라 하면 안 돼요","👌 AI가 했으니 괜찮아요","💰 팔아도 돼요","😎 내 작품이라고 해요"], a:0, e:"다른 사람이 만든 작품에는 저작권이 있어요. 존중해야 해요." },
+      { q:"🏷️ AI로 만든 포스터를 발표할 때는?", o:["🤫 AI를 썼다는 건 비밀","✏️ 전부 내가 그렸다고 하기","❌ 이름을 지우기","🙋 AI의 도움을 받았다고 솔직하게 알리기"], a:3, e:"어떤 도구를 썼는지 솔직하게 밝히는 것이 정직한 창작자의 자세예요." } ] } },
+
+  metaverse: { e:"🌐", n:"메타버스 공간 디자이너", d:"가상 세계의 건물과 공간을 꾸며요", t:"A", tag:"future", m:{ kind:"sort",
+    role:"<b>메타버스 공간 디자이너</b>는 사람들이 아바타로 만나는 가상 세계의 교실, 놀이공원, 박물관 같은 공간을 설계하고 꾸며요. 미래에 더 많아질 직업이에요!",
+    mission:"새 메타버스 마을을 꾸며요. 각 물건을 어울리는 공간에 배치해 주세요!",
+    ask:"이 물건은 어느 공간에 어울릴까?",
+    bins:{ cls:["🏫","가상 교실"], park:["🎢","가상 놀이공원"], mus:["🏛️","가상 박물관"] },
+    items:[["🧑‍🏫","칠판과 교탁","cls"],["🪑","학생 책상과 의자","cls"],["📒","출석부","cls"],
+           ["🎠","회전목마","park"],["🎡","대관람차","park"],["🍭","솜사탕 가게","park"],
+           ["🦴","공룡 뼈 전시","mus"],["🏺","옛날 도자기","mus"],["🖼️","명화 액자","mus"]] } },
+
+  writer: { e:"📚", n:"작가", d:"이야기로 사람들을 감동시켜요", t:"A", m:{ kind:"order",
+    role:"<b>작가</b>는 등장인물과 사건을 만들고, 처음-중간-끝이 자연스럽게 이어지도록 이야기를 짜요.",
+    mission:"출판사에서 '토끼와 거북이' 이야기 원고가 뒤죽박죽 섞였대요! 이야기 순서대로 골라 주세요.",
+    steps:[["🤝","토끼와 거북이가 달리기 시합을 약속해요"],["🐇","토끼가 저만치 앞서 나가요"],["😴","방심한 토끼가 나무 아래서 낮잠을 자요"],["🐢","거북이는 쉬지 않고 꾸준히 걸어요"],["🏁","거북이가 먼저 결승선에 도착해요"]],
+    done:"좋은 이야기는 원인과 결과가 자연스럽게 이어져요. 작가는 그 흐름을 설계하는 사람이에요!" } },
+
+  gamedesigner: { e:"🎮", n:"게임 기획자", d:"재미있는 게임을 설계해요", t:"A", m:{ kind:"choice",
+    role:"<b>게임 기획자</b>는 게임의 목표, 규칙, 난이도, 이야기를 설계해서 사람들이 즐겁게 놀 수 있게 만들어요.",
+    mission:"새 퍼즐 게임을 기획해요. 기획자가 되어 좋은 결정을 골라 주세요!",
+    qs:[
+      { q:"🎯 재미있는 게임에 꼭 필요한 것은?", o:["❓ 아무 규칙도 없기","📜 분명한 목표와 규칙","♾️ 절대 끝나지 않기","😵 무조건 어렵게"], a:1, e:"무엇을 하면 이기는지 분명해야 도전할 맛이 나요." },
+      { q:"📈 1단계부터 너무 어려워서 다들 포기해요!", o:["🔥 더 어렵게 만들기","🙈 그대로 두기","📶 처음엔 쉽게, 점점 어려워지게 조절하기","🗑️ 게임 지우기"], a:2, e:"난이도를 계단처럼 조금씩 올리면 끝까지 즐길 수 있어요." },
+      { q:"🧪 게임이 정말 재미있는지 알아보려면?", o:["👫 친구들에게 해 보게 하고 의견 듣기","🤫 나 혼자만 해 보기","💭 상상만 하기","📢 바로 출시하기"], a:0, e:"직접 해 본 사람들의 의견을 듣고 고치는 과정을 '테스트'라고 해요." },
+      { q:"⏰ 좋은 게임 기획자가 함께 생각하는 것은?", o:["🌙 밤새도록 하게 만들기","💸 돈을 최대한 많이 쓰게 하기","📺 광고를 잔뜩 넣기","🧘 너무 오래 하지 않게 쉬는 시간 알림 넣기"], a:3, e:"게임하는 사람의 건강과 생활도 생각하는 게 좋은 기획자예요." } ] } },
+
+  /* ===== 사회형 S ===== */
+  teacher: { e:"🍎", n:"선생님", d:"학생들을 가르치고 이끌어요", t:"S", m:{ kind:"choice",
+    role:"<b>선생님</b>은 공부를 가르칠 뿐 아니라 학생 한 명 한 명의 마음을 살피고, 친구들이 사이좋게 지내도록 도와요.",
+    mission:"오늘 하루 우리 반 담임 선생님이 되었어요! 여러 상황에서 가장 좋은 방법을 골라 주세요.",
+    qs:[
+      { q:"🧍 전학 온 친구가 혼자 앉아 있어요.", o:["그냥 둔다","먼저 다가가 반 친구들을 소개해 준다","왜 혼자 있냐고 묻기만 한다","내일 생각해 본다"], a:1, e:"선생님이 먼저 다가가 연결해 주면 새 친구가 금방 적응할 수 있어요." },
+      { q:"⚽ 두 친구가 공 하나로 다투고 있어요.", o:["공을 뺏어 버린다","큰 소리로 둘 다 혼낸다","두 친구 이야기를 차례로 듣고 함께 방법을 찾는다","먼저 가진 친구 편을 든다"], a:2, e:"양쪽 이야기를 모두 들어야 공평하게 해결할 수 있어요." },
+      { q:"✏️ 수학 문제를 어려워하는 학생이 있어요.", o:["쉬운 예시로 천천히 다시 설명해 준다","정답만 알려 준다","왜 이것도 모르냐고 한다","다른 친구에게 맡긴다"], a:0, e:"눈높이에 맞춰 차근차근 설명하는 게 가르치는 사람의 실력이에요." },
+      { q:"🎤 발표 시간에 떨려서 말을 못 하는 학생이 있어요.", o:["빨리 하라고 재촉한다","다른 학생으로 바꾼다","\"틀려도 괜찮아, 선생님이 응원할게\"라고 말해 준다","못 본 척한다"], a:2, e:"따뜻한 응원 한마디가 용기를 줘요." },
+      { q:"😢 시험 결과 때문에 속상해하는 학생이 있어요.", o:["다음엔 잘하라고만 한다","마음을 들어 주고 잘한 점도 함께 찾아 준다","점수를 친구들 앞에서 말한다","아무 말도 하지 않는다"], a:1, e:"속상한 마음을 먼저 알아주고, 잘한 점을 찾아 주면 다시 힘을 낼 수 있어요." } ] } },
+
+  counselor: { e:"💬", n:"상담 선생님", d:"고민을 듣고 마음을 도와요", t:"S", m:{ kind:"choice",
+    role:"<b>상담 선생님</b>은 고민이 있는 사람의 이야기를 귀 기울여 듣고, 스스로 해결 방법을 찾을 수 있도록 마음을 도와줘요.",
+    mission:"학교 상담실에 친구가 찾아왔어요. 상담 선생님이 되어 친구의 마음을 도와주세요!",
+    qs:[
+      { q:"🙋 친구가 고민을 이야기하기 시작했어요. 좋은 태도는?", o:["📱 휴대폰 보면서 듣기","👀 눈을 맞추고 끝까지 들어 주기","✋ 중간에 말 끊기","😆 웃어 버리기"], a:1, e:"끝까지 잘 들어 주는 것만으로도 친구는 큰 위로를 받아요." },
+      { q:"😢 \"친구랑 싸워서 너무 속상해요.\"", o:["\"별일 아니야.\"","\"그만 울어.\"","\"많이 속상했구나. 무슨 일이 있었는지 말해 줄래?\"","\"네가 잘못했겠지.\""], a:2, e:"먼저 마음을 알아주는 말(공감)을 하면 친구가 편하게 이야기할 수 있어요." },
+      { q:"🤫 친구가 털어놓은 고민은?", o:["🔒 비밀을 지켜 줘요 (위험한 일이면 믿을 수 있는 어른에게 알려요)","📢 반 친구들에게 다 말해요","💬 단체 대화방에 올려요","🗣️ 소문내요"], a:0, e:"비밀을 지켜야 믿고 이야기할 수 있어요. 단, 친구가 위험할 때는 꼭 어른에게 도움을 요청해요." },
+      { q:"🧭 친구가 어떻게 해야 할지 모르겠대요.", o:["😠 혼낸다","📅 내일 이야기하자고 한다","☝️ 내가 대신 정해 준다","🤔 친구가 어떻게 하고 싶은지 함께 생각해 본다"], a:3, e:"상담 선생님은 정답을 정해 주기보다 스스로 길을 찾도록 도와요." } ] } },
+
+  carebot: { e:"🦾", n:"돌봄 로봇 코디네이터", d:"AI 돌봄 로봇이 어르신을 잘 돕도록 관리해요", t:"S", tag:"ai", m:{ kind:"choice",
+    role:"<b>돌봄 로봇 코디네이터</b>는 혼자 지내시는 어르신 집에 AI 돌봄 로봇을 설치하고, 로봇이 어르신께 꼭 맞는 도움을 드리도록 설정하고 살펴요.",
+    mission:"혼자 사시는 할머니 댁에 AI 돌봄 로봇이 왔어요. 로봇을 알맞게 설정해 주세요!",
+    qs:[
+      { q:"⏰ 할머니가 약 드실 시간을 자주 잊으세요.", o:["💃 로봇이 춤추게 하기","🔔 약 드실 시간에 알려 주는 기능 켜기","🧹 청소만 하게 하기","❌ 아무것도 안 하기"], a:1, e:"AI 로봇이 시간에 맞춰 알려 드리면 약을 잊지 않고 드실 수 있어요." },
+      { q:"🆘 할머니가 넘어지셨어요! 로봇이 해야 할 일은?", o:["🎵 노래 틀기","⏳ 그냥 기다리기","📞 바로 가족과 119에 알리기","📸 사진만 찍기"], a:2, e:"위급한 상황을 빨리 알리는 것이 돌봄 로봇의 가장 중요한 역할 중 하나예요." },
+      { q:"👨‍👩‍👧 로봇이 있어도 꼭 필요한 것은?", o:["👨‍👩‍👧 가족과 이웃이 자주 찾아뵙고 대화하기","🤖 로봇 하나 더 사기","🔌 로봇 전원 끄기","❌ 아무것도 필요 없어요"], a:0, e:"로봇은 도움을 줄 수 있지만, 사람의 따뜻한 관심을 완전히 대신할 수는 없어요." },
+      { q:"🔒 로봇 카메라에 찍힌 할머니 댁 영상은?", o:["🌐 인터넷에 올리기","💬 친구에게 보여 주기","💰 다른 회사에 팔기","🛡️ 허락받은 용도로만 쓰고 안전하게 지키기"], a:3, e:"AI가 모은 개인 정보는 소중하게 지켜야 해요." } ] } },
+
+  spaceguide: { e:"🧑‍🚀", n:"우주 여행 가이드", d:"우주 관광객을 안전하고 즐겁게 안내해요", t:"S", tag:"future", m:{ kind:"order",
+    role:"<b>우주 여행 가이드</b>는 우주 여행을 떠나는 관광객이 무섭지 않고 안전하게 여행할 수 있도록 준비시키고 안내해요. 미래에 생길 수 있는 직업이에요!",
+    mission:"관광객들과 첫 우주 여행을 떠나요! 여행 순서대로 안내해 주세요.",
+    steps:[["🩺","건강 검진과 우주 적응 훈련 받기"],["👨‍🚀","우주복 입고 장비 점검하기"],["🚀","좌석 벨트를 꽉 매고 로켓 발사!"],["🌍","무중력을 체험하며 지구 바라보기"],["🪂","안전하게 지구로 돌아오기"]],
+    done:"가이드는 관광객이 불안하지 않도록 단계마다 친절하게 설명해 줘요!" } },
+
+  nurse: { e:"💉", n:"간호사", d:"환자를 돌보고 보살펴요", t:"S", m:{ kind:"choice",
+    role:"<b>간호사</b>는 환자의 상태를 살피고 기록하며, 치료를 돕고 환자가 편안하도록 곁에서 보살펴요.",
+    mission:"병원 어린이 병동의 간호사가 되었어요. 환자들을 정성껏 돌봐 주세요!",
+    qs:[
+      { q:"🌡️ 입원한 환자의 상태를 확인하려면?", o:["🔮 대충 짐작하기","📋 체온·혈압 등을 재고 기록하기","📅 다음 주에 확인하기","❌ 확인하지 않기"], a:1, e:"정확히 재고 기록해야 의사와 함께 알맞은 치료를 할 수 있어요." },
+      { q:"😨 주사를 무서워하는 어린이 환자가 있어요.", o:["⚡ 빨리 놓아 버리기","😠 혼내기","🫶 무엇을 할지 설명하고 안심시켜 주기","🙈 숨기기"], a:2, e:"무엇을 하는지 미리 설명하고 마음을 달래 주면 덜 무서워해요." },
+      { q:"💊 환자에게 약을 드리기 전에?", o:["🪪 환자 이름과 약이 맞는지 한 번 더 확인하기","🎨 색깔로 아무 약이나 고르기","⏩ 확인 없이 바로 드리기","🗑️ 약 버리기"], a:0, e:"작은 실수도 위험할 수 있어요. 간호사는 늘 두 번 확인해요." },
+      { q:"🔔 한밤중에 환자가 호출 벨을 눌렀어요.", o:["😴 아침까지 기다리기","🔕 벨 끄기","🙉 못 들은 척하기","🏃 바로 가서 상태를 살피기"], a:3, e:"간호사는 밤에도 교대로 근무하며 환자 곁을 지켜요." } ] } },
+
+  socialworker: { e:"🤲", n:"사회복지사", d:"도움이 필요한 사람을 도와요", t:"S", m:{ kind:"sort",
+    role:"<b>사회복지사</b>는 어려움을 겪는 이웃을 찾아가 이야기를 듣고, 그 사람에게 꼭 맞는 도움(복지 서비스)을 연결해 줘요.",
+    mission:"복지관에 도움 요청이 들어왔어요. 각 이웃에게 알맞은 도움을 연결해 주세요!",
+    ask:"이 이웃에게 어떤 도움을 연결할까?",
+    bins:{ meal:["🍚","도시락·급식 지원"], study:["📚","공부방·학습 도움"], visit:["🚐","병원 동행·방문 돌봄"] },
+    items:[["👴","혼자 사시는 할아버지가 끼니를 자주 거르세요","meal"],["🧒","숙제를 봐 줄 어른이 없는 어린이","study"],["👵","다리를 다쳐 혼자 병원에 못 가는 할머니","visit"],
+           ["🏠","부모님이 늦게 오셔서 저녁을 혼자 굶는 형제","meal"],["✏️","한글을 더 배우고 싶은 어르신","study"],["🛏️","몸이 아파 집 밖에 나가기 힘든 이웃","visit"]] } },
+
+  /* ===== 진취형 E ===== */
+  ceo: { e:"🏪", n:"사장님(창업가)", d:"나만의 가게나 회사를 운영해요", t:"E", m:{ kind:"shop",
+    role:"<b>사장님</b>은 무엇을 얼마에 팔지, 어떻게 알릴지 결정해요. 날씨나 손님 마음까지 생각해서 똑똑하게 결정하는 게 성공 비결이에요!",
+    mission:"레모네이드 가게를 3일 동안 운영해 보세요! 날씨를 보고 가격과 광고를 정해서 최대한 많은 이익을 남겨 봐요." } },
+
+  pd: { e:"📺", n:"방송 PD", d:"방송 프로그램을 만들어요", t:"E", m:{ kind:"order",
+    role:"<b>방송 PD</b>는 프로그램을 기획하고, 출연자와 스태프를 이끌어 촬영과 편집을 지휘하는 방송의 '감독'이에요.",
+    mission:"어린이 퀴즈 프로그램을 만들어요! 방송이 나가기까지의 순서대로 골라 주세요.",
+    steps:[["💡","기획 회의로 프로그램 내용 정하기"],["📋","출연자 섭외하고 대본 준비하기"],["🎥","스태프와 함께 촬영하기"],["✂️","편집해서 재미있게 다듬기"],["📡","방송 내보내기"]],
+    done:"PD는 많은 사람과 함께 일해요. 모두를 한 방향으로 이끄는 리더십이 중요해요!" } },
+
+  aiplanner: { e:"💡", n:"AI 서비스 기획자", d:"AI로 사람들에게 필요한 서비스를 만들어요", t:"E", tag:"ai", m:{ kind:"choice",
+    role:"<b>AI 서비스 기획자</b>는 사람들의 불편함을 찾아내고, AI를 활용해서 그 문제를 해결하는 앱이나 서비스를 계획해요.",
+    mission:"우리 동네 도서관에서 'AI 도우미'를 만들어 달래요. 기획자가 되어 결정해 주세요!",
+    qs:[
+      { q:"🔍 서비스를 만들기 전에 가장 먼저 할 일은?", o:["📢 광고부터 하기","🗣️ 도서관 이용자들의 불편을 직접 들어 보기","🚀 바로 만들어 출시하기","🤫 혼자 정하기"], a:1, e:"진짜 필요한 서비스를 만들려면 쓰는 사람의 이야기를 먼저 들어야 해요." },
+      { q:"📚 '책 찾기가 어려워요'라는 의견이 많아요. 좋은 아이디어는?", o:["🚪 도서관 문 닫기","🗑️ 책 줄이기","🎤 말로 물어보면 책 위치를 알려 주는 AI 도우미","❌ 아무것도 안 하기"], a:2, e:"AI가 질문을 알아듣고 위치를 알려 주면 누구나 쉽게 책을 찾을 수 있어요." },
+      { q:"👵 할머니 할아버지도 쉽게 쓰려면?", o:["🔠 큰 글씨, 쉬운 말, 음성 기능 넣기","🔡 아주 작은 글씨로","🌐 영어로만","🧩 메뉴를 복잡하게"], a:0, e:"누구나 쉽게 쓸 수 있도록 만드는 걸 '접근성'이라고 해요." },
+      { q:"🤖 AI가 가끔 틀린 위치를 알려 줄 수 있어요. 어떻게 할까요?", o:["🙈 숨긴다","☝️ 무조건 믿으라고 한다","🤷 신경 안 쓴다","ℹ️ 틀릴 수 있다고 알리고, 사서에게 확인하는 방법도 준비한다"], a:3, e:"AI는 완벽하지 않아요. 정직하게 알리고 대비책을 만드는 게 좋은 기획이에요." } ] } },
+
+  dronetaxi: { e:"🚁", n:"드론 택시 회사 대표", d:"하늘을 나는 택시 회사를 운영해요", t:"E", tag:"future", m:{ kind:"choice",
+    role:"<b>드론 택시 회사 대표</b>는 사람을 태우고 하늘을 나는 택시 회사를 이끌어요. 승객의 안전과 회사 운영을 함께 책임지는 미래 직업이에요!",
+    mission:"우리 도시에 첫 드론 택시 회사를 열었어요! 대표가 되어 중요한 결정을 내려 주세요.",
+    qs:[
+      { q:"✈️ 드론 택시가 출발하기 전에 꼭 할 일은?", o:["🎵 음악 고르기","🔧 기체 점검과 날씨 확인","⚡ 확인 없이 바로 출발","🍿 간식 준비만"], a:1, e:"하늘을 나는 교통수단은 출발 전 점검이 가장 중요해요." },
+      { q:"🌪️ 갑자기 강한 바람이 불어요!", o:["💨 더 빨리 날기","🤫 승객 몰래 그냥 날기","🛑 운항을 잠시 멈추고 승객에게 알리기","🎢 재미있으니 그대로"], a:2, e:"대표는 돈보다 승객의 안전을 먼저 생각해야 해요." },
+      { q:"💰 요금은 어떻게 정할까요?", o:["⚖️ 사람들이 탈 수 있으면서 회사도 운영되는 적당한 가격","💎 아주 아주 비싸게","🆓 무조건 공짜","🎲 매일 아무렇게나"], a:0, e:"너무 비싸면 손님이 없고, 너무 싸면 회사를 운영할 수 없어요." },
+      { q:"🏙️ 드론 택시가 뜨고 내리는 정류장은 어디가 좋을까요?", o:["⛰️ 아무도 없는 산꼭대기","🌊 강 한가운데","⚽ 학교 운동장 한가운데","🏢 사람이 많이 오가면서도 안전한 건물 옥상"], a:3, e:"이용하기 편하면서도 주변 사람들에게 위험하지 않은 곳을 골라야 해요." } ] } },
+
+  lawyer: { e:"⚖️", n:"변호사", d:"법으로 억울한 사람을 도와요", t:"E", m:{ kind:"choice",
+    role:"<b>변호사</b>는 법을 잘 알고, 도움이 필요한 사람의 편에 서서 사실과 증거를 바탕으로 그 사람의 권리를 지켜 줘요.",
+    mission:"교실 모의재판이 열렸어요! 변호사가 되어 올바르게 판단해 주세요.",
+    qs:[
+      { q:"🖍️ 친구가 지우개를 훔쳤다는 의심을 받아요. 변호사처럼 먼저 할 일은?", o:["😠 바로 혼내기","🔎 사실과 증거를 차근차근 확인하기","🗣️ 소문 퍼뜨리기","🙈 모른 척"], a:1, e:"변호사는 짐작이 아니라 사실과 증거로 이야기해요." },
+      { q:"👨‍⚖️ 재판에서 최종 판결을 내리는 사람은?", o:["👨‍⚖️ 판사","💼 변호사","👮 경찰","📰 기자"], a:0, e:"변호사는 의뢰인을 돕고, 판결은 판사가 내려요." },
+      { q:"🗣️ 변호사에게 특히 필요한 능력은?", o:["📢 무조건 큰 목소리","🏃 빨리 달리기","🧠 상대가 이해하도록 논리적으로 설명하기","😴 잠 많이 자기"], a:2, e:"논리적으로 말하고 글을 쓰는 능력이 변호사의 무기예요." },
+      { q:"🤫 의뢰인이 털어놓은 이야기는?", o:["📢 다른 사람에게 말해요","💬 인터넷에 올려요","📰 기자에게 알려요","🔒 비밀을 지켜요"], a:3, e:"변호사는 의뢰인의 비밀을 지킬 의무가 있어요." } ] } },
+
+  marketer: { e:"📢", n:"마케터", d:"물건을 멋지게 알려요", t:"E", m:{ kind:"choice",
+    role:"<b>마케터</b>는 누가 이 물건을 필요로 할지 알아보고, 그 사람들에게 물건의 좋은 점을 정직하고 매력적으로 알려요.",
+    mission:"새로 나온 '구름 운동화'를 알리는 일을 맡았어요. 마케터가 되어 골라 주세요!",
+    qs:[
+      { q:"👟 광고를 만들기 전에 먼저 할 일은?", o:["💰 가격부터 올리기","🎯 누가 이 운동화를 살지(손님) 정하기","🙈 숨기기","📢 아무에게나 알리기"], a:1, e:"누구에게 알릴지 정해야 그 사람에게 맞는 광고를 만들 수 있어요." },
+      { q:"✨ 기억에 잘 남는 광고 문구는?", o:["\"이 신발은 신발이며 발에 신는 물건입니다\"","\"아무거나 사세요\"","\"구름처럼 가볍게! 구름 운동화 ☁️\"","\"설명은 생략합니다\""], a:2, e:"짧고 특징이 잘 드러나는 문구가 기억에 오래 남아요." },
+      { q:"📏 광고할 때 꼭 지켜야 할 것은?", o:["✅ 사실만 정직하게 알리기","🦸 없는 기능도 있다고 자랑하기","👎 다른 회사 욕하기","⭐ 가짜 후기 쓰기"], a:0, e:"거짓·과장 광고는 손님을 속이는 일이에요. 정직해야 오래 사랑받아요." },
+      { q:"📊 광고가 효과 있었는지 알아보려면?", o:["💭 느낌으로 판단","🙈 확인 안 함","😢 그냥 포기","📈 판매량과 손님 반응을 확인하기"], a:3, e:"결과를 숫자와 의견으로 확인해야 다음 광고를 더 잘 만들 수 있어요." } ] } },
+
+  /* ===== 관습형 C ===== */
+  librarian: { e:"📖", n:"사서", d:"도서관 책을 정리하고 안내해요", t:"C", m:{ kind:"sort",
+    role:"<b>사서</b>는 도서관의 책을 주제별로 정리해서 누구나 원하는 책을 쉽게 찾을 수 있게 도와줘요. 정확한 분류가 핵심이에요!",
+    mission:"새 책 9권이 도서관에 들어왔어요. 알맞은 책장에 정리해 주세요!",
+    ask:"이 책은 어느 책장에 꽂아야 할까?",
+    bins:{ sci:["🔬","과학"], story:["🧚","동화"], hist:["🏺","역사"] },
+    items:[["🦖","「공룡은 왜 사라졌을까?」","sci"],["🌙","「달님과 토끼의 약속」","story"],["👑","「세종대왕과 한글」","hist"],
+           ["🪐","「우주 여행 안내서」","sci"],["🧚","「요정의 비밀 숲」","story"],["🏯","「조선 시대 사람들의 하루」","hist"],
+           ["🧲","「자석은 왜 붙을까?」","sci"],["🐻","「곰돌이의 깜짝 생일 파티」","story"],["⚓","「이순신 장군 이야기」","hist"]],
+    done:"이제 친구들이 원하는 책을 쉽게 찾을 수 있겠어요 📚" } },
+
+  accountant: { e:"🧮", n:"회계사", d:"돈의 흐름을 꼼꼼히 기록해요", t:"C", m:{ kind:"sort",
+    role:"<b>회계사</b>는 회사나 가게에 돈이 얼마나 들어오고 나갔는지 꼼꼼하게 기록하고 확인해서, 돈 관리가 정확한지 살펴요.",
+    mission:"학교 앞 문구점 장부를 정리해요. 각 기록이 들어온 돈인지 나간 돈인지 나눠 주세요!",
+    ask:"이 기록은 어디에 적어야 할까?",
+    bins:{ in:["💰","들어온 돈 (수입)"], out:["💸","나간 돈 (지출)"] },
+    items:[["✏️","연필을 팔고 받은 돈","in"],["📦","새 공책을 들여온 값","out"],["💡","가게 전기 요금","out"],
+           ["🎒","가방을 팔고 받은 돈","in"],["🖨️","가격표 인쇄비","out"],["🧸","인형을 팔고 받은 돈","in"]],
+    done:"들어온 돈에서 나간 돈을 빼면 가게가 얼마나 남겼는지 알 수 있어요!" } },
+
+  datacurator: { e:"🗃️", n:"AI 데이터 큐레이터", d:"AI가 배울 데이터를 정확하게 정리해요", t:"C", tag:"ai", m:{ kind:"sort",
+    role:"<b>AI 데이터 큐레이터</b>는 AI가 공부할 사진이나 글에 정확한 이름표(라벨)를 붙이고, 잘못되거나 쓰면 안 되는 데이터를 골라내요. 데이터가 정확해야 AI도 똑똑해져요!",
+    mission:"고양이와 강아지를 구별하는 AI가 공부할 사진을 정리해요. 알맞은 상자에 넣어 주세요!",
+    ask:"이 사진에는 어떤 이름표를 붙일까?",
+    bins:{ cat:["🐱","고양이"], dog:["🐶","강아지"], no:["🚫","학습에 쓰지 않기"] },
+    items:[["🐈","야옹 하고 우는 줄무늬 동물 사진","cat"],["🐕","공을 물어 오는 동물 사진","dog"],["🌫️","너무 흐려서 뭔지 알 수 없는 사진","no"],
+           ["🐈‍⬛","검은 고양이 사진","cat"],["🐩","푸들 사진","dog"],["🐰","토끼 사진","no"],
+           ["🦮","안내견 사진","dog"],["😺","웃는 고양이 사진","cat"],["🧑","허락 없이 찍은 친구 얼굴 사진","no"]],
+    done:"이름표가 정확해야 AI가 제대로 배워요. 허락받지 않은 개인 사진은 쓰면 안 된다는 것도 잊지 마세요!" } },
+
+  spacedebris: { e:"🛰️", n:"우주 쓰레기 관제사", d:"우주 쓰레기를 추적해 위성을 지켜요", t:"C", tag:"future", m:{ kind:"choice",
+    role:"<b>우주 쓰레기 관제사</b>는 지구 주위를 떠도는 고장 난 위성과 로켓 조각을 꼼꼼히 추적해서, 다른 위성이나 우주 정거장과 부딪히지 않도록 지켜요. 앞으로 더 중요해질 미래 직업이에요!",
+    mission:"우주 관제 센터에 경고음이 울려요! 관제사가 되어 우주를 안전하게 지켜 주세요.",
+    qs:[
+      { q:"🗑️ '우주 쓰레기'란 무엇일까요?", o:["⭐ 반짝이는 별","🛰️ 고장 난 위성, 로켓 조각처럼 우주를 떠도는 물건","🍌 우주인이 버린 바나나 껍질만","☄️ 운석만"], a:1, e:"쓰지 않는 위성과 로켓 조각들이 아주 빠르게 지구 주위를 돌고 있어요." },
+      { q:"⚠️ 우주 쓰레기가 기상 위성 쪽으로 다가와요!", o:["🙈 모른 척하기","🔭 망원경 끄기","📡 위성 팀에 알려 길을 살짝 바꾸게 하기","🎉 구경하기"], a:2, e:"미리 알려 주면 위성이 피할 수 있어요." },
+      { q:"📋 관제사가 매일 해야 할 일은?", o:["📍 쓰레기의 위치를 정확히 기록하고 추적하기","🎲 대충 짐작하기","📅 1년에 한 번만 확인하기","😴 쉬기"], a:0, e:"정확한 기록이 쌓여야 충돌을 미리 막을 수 있어요." },
+      { q:"♻️ 우주 쓰레기를 줄이려면?", o:["🚀 위성을 더 마구 쏘아 올리기","💥 터뜨려서 더 작게 만들기","🙈 그냥 두기","🔥 다 쓴 위성은 안전하게 대기권으로 내려보내 정리하기"], a:3, e:"다 쓴 위성을 정리하는 계획까지 세워야 우주를 깨끗하게 지킬 수 있어요." } ] } },
+
+  official: { e:"🏛️", n:"공무원", d:"나라와 동네의 일을 맡아요", t:"C", m:{ kind:"sort",
+    role:"<b>공무원</b>은 주민들의 불편을 듣고 담당 부서에 정확히 연결해서 동네를 더 살기 좋게 만들어요.",
+    mission:"구청에 주민 민원이 들어왔어요. 알맞은 담당 부서로 연결해 주세요!",
+    ask:"이 민원은 어느 부서에서 해결할까?",
+    bins:{ road:["🚦","도로 담당"], park:["🌳","공원 담당"], clean:["♻️","청소 담당"] },
+    items:[["🚥","학교 앞 신호등이 고장 났어요","road"],["🛝","놀이터 그네 줄이 끊어졌어요","park"],["🗑️","골목 쓰레기를 아무도 안 치워요","clean"],
+           ["🕳️","인도에 큰 구멍이 생겼어요","road"],["🌲","공원 나무가 쓰러졌어요","park"],["📦","분리수거함이 넘쳐요","clean"]],
+    done:"민원을 정확한 부서로 보내야 문제가 빨리 해결돼요!" } },
+
+  atc: { e:"🛫", n:"항공 관제사", d:"비행기가 안전하게 다니게 해요", t:"C", m:{ kind:"choice",
+    role:"<b>항공 관제사</b>는 관제탑에서 하늘과 활주로의 비행기들을 지켜보며, 비행기끼리 부딪히지 않도록 순서와 길을 정확하게 안내해요.",
+    mission:"공항 관제탑에 들어왔어요! 비행기들을 안전하게 안내해 주세요.",
+    qs:[
+      { q:"✈️✈️ 두 비행기가 같은 활주로에 동시에 내리려고 해요!", o:["🤷 둘 다 내리게 두기","📋 한 대씩 순서를 정해 안내하기","🙈 모른 척하기","🏠 퇴근하기"], a:1, e:"관제사는 순서를 정해 비행기끼리 안전한 거리를 유지하게 해요." },
+      { q:"📻 관제사는 조종사와 어떻게 이야기할까요?", o:["✉️ 편지로","👋 손짓으로","🎙️ 무전으로 짧고 정확하게","📝 길고 자세한 문자로"], a:2, e:"정해진 표현으로 짧고 정확하게 말해야 오해가 생기지 않아요." },
+      { q:"🌫️ 짙은 안개로 앞이 잘 안 보여요.", o:["⏸️ 안전해질 때까지 이착륙을 늦추기","⚡ 평소처럼 빠르게","🎲 운에 맡기기","📴 무전 끄기"], a:0, e:"안전이 확인될 때까지 기다리게 하는 것도 관제사의 중요한 판단이에요." },
+      { q:"🔄 근무를 교대할 때는?", o:["🏃 바로 퇴근하기","🤐 아무 말 없이 자리 비우기","✂️ 일부만 알려 주기","🗒️ 다음 관제사에게 하늘 상황을 빠짐없이 전달하기"], a:3, e:"꼼꼼한 인수인계가 안전을 지켜요." } ] } }
+};
+const JOB_ORDER = ORDER.flatMap(k => TYPES[k].jobs);
+
+// 가게 미션 설정
+const SHOP_DAYS = [ ["☀️","맑고 더운 날",40], ["🌧️","비가 오는 날",12], ["☁️","흐린 날",25] ];
+const PRICES = [ [500,1.3], [1000,1.0], [2000,0.4] ];       // [가격, 손님 배율]
+const ADS = [ ["🙅 광고 안 함",0,0], ["📄 전단지",3000,0.25], ["📱 SNS 광고",6000,0.5] ]; // [이름, 비용, 손님 증가율]
+const CUP_COST = 300; // 한 잔 재료비
+
+/* ==========================================================
+   상태 & 공통 함수
+   ========================================================== */
+const STEP_NAMES = ["나 알아보기","좋아하는 것","결과","직업 체험","꿈 카드"];
+let S;
+function shuffled(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function resetState() {
+  S = { name:"", avatar:"", answers:new Array(QUESTIONS.length).fill(null), picks:[],
+        pickOrder: shuffled(ACTIVITIES.map((_, i) => i)),   // 활동 아이템 배치 순서 (유형끼리 몰리지 않게 섞음)
+        total:{}, ranked:[], missions:{}, dreamJob:null, otherMode:false, showMore:false };
+}
+resetState();
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const stars = n => "⭐".repeat(n) + "☆".repeat(3 - n);
+const won = n => n.toLocaleString("ko-KR") + "원";
+const tagHtml = j => j.tag ? `<span class="tag ${j.tag}">${TAG[j.tag]}</span>` : "";
+
+function show(id, step) {
+  stopGame();
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  const el = $(id);
+  el.classList.remove("active"); void el.offsetWidth; el.classList.add("active");
+  setSteps(step);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function setSteps(step) {
+  const box = $("steps");
+  if (step === undefined || step < 0) { box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  box.innerHTML = STEP_NAMES.map((n, i) =>
+    `<div class="step ${i < step ? "done" : i === step ? "now" : ""}"><div class="dot"></div>${n}</div>`).join("");
+}
+function stage(emoji, title, desc, time, btnText, onNext, step) {
+  $("stEmoji").textContent = emoji;
+  $("stTitle").textContent = title;
+  $("stDesc").innerHTML = desc;
+  $("stTime").textContent = "⏰ " + time;
+  $("stBtn").textContent = btnText;
+  $("stBtn").onclick = onNext;
+  show("stage", step);
+}
+
+/* ==========================================================
+   2D 게임 엔진 (1·2단계 공용)
+   - 필드 논리 크기 600 x 440, 화면에는 %로 그려서 반응형
+   ========================================================== */
+const W = 600, H = 440;
+const keys = { u:false, d:false, l:false, r:false };
+const KEYMAP = { ArrowUp:"u", ArrowDown:"d", ArrowLeft:"l", ArrowRight:"r",
+                 w:"u", s:"d", a:"l", d:"r", W:"u", S:"d", A:"l", D:"r" };
+let G = null, rafId = null, lastT = 0;
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+function setRect(el, r) {
+  el.style.left = r.x / W * 100 + "%"; el.style.top = r.y / H * 100 + "%";
+  el.style.width = r.w / W * 100 + "%"; el.style.height = r.h / H * 100 + "%";
+}
+function overlap(r) {
+  const h = G.size * 0.3; // 캐릭터 판정 크기 (이모지보다 조금 작게)
+  return G.x + h > r.x && G.x - h < r.x + r.w && G.y + h > r.y && G.y - h < r.y + r.h;
+}
+function placePlayer() {
+  setRect(G.player, { x: G.x - G.size / 2, y: G.y - G.size / 2, w: G.size, h: G.size });
+}
+function startGame(cfg) {
+  stopGame();
+  // 방금 누른 버튼에 포커스가 남아 있으면 스페이스바가 그 버튼을 누르게 되므로 해제
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  G = { size: 44, speed: 240, frozen: false, lockUntil: performance.now() + 350, ...cfg };
+  G.player = document.createElement("div");
+  G.player.className = "player";
+  G.player.innerHTML = `<span>${S.avatar}</span>`;
+  G.field.appendChild(G.player);
+  placePlayer();
+  lastT = performance.now();
+  rafId = requestAnimationFrame(loop);
+}
+function stopGame() {
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = null; G = null;
+  for (const k in keys) keys[k] = false;
+  document.querySelectorAll(".dpad button.on").forEach(b => b.classList.remove("on"));
+}
+function loop(t) {
+  if (!G) return;
+  const dt = Math.min((t - lastT) / 1000, 0.05); lastT = t;
+  let dx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), dy = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
+  const moving = (dx || dy) && !G.frozen && t >= G.lockUntil;
+  if (moving) {
+    if (dx && dy) { dx *= Math.SQRT1_2; dy *= Math.SQRT1_2; }
+    G.x = clamp(G.x + dx * G.speed * dt, G.size / 2, W - G.size / 2);
+    G.y = clamp(G.y + dy * G.speed * dt, G.size / 2, H - G.size / 2);
+    placePlayer();
+    if (G.onMove) G.onMove();
+  }
+  if (!G) return; // onMove 안에서 게임이 끝났을 수 있음
+  G.player.classList.toggle("walk", !!moving);
+  rafId = requestAnimationFrame(loop);
+}
+function toast(field, text) {
+  let t = field.querySelector(".toast");
+  if (!t) { t = document.createElement("div"); t.className = "toast"; field.appendChild(t); }
+  t.textContent = text; t.classList.add("show");
+  clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove("show"), 1300);
+}
+const isSpace = e => e.code === "Space" || e.key === " " || e.key === "Spacebar";
+
+// 키보드
+window.addEventListener("keydown", e => {
+  if (!G) return;
+  if (e.target.matches && e.target.matches("input, textarea")) return;
+  if (isSpace(e)) {
+    e.preventDefault();
+    if (!e.repeat && G.onAction && !G.frozen) G.onAction();
+    return;
+  }
+  const k = KEYMAP[e.key];
+  if (k) { keys[k] = true; e.preventDefault(); }
+});
+window.addEventListener("keyup", e => {
+  if (G && isSpace(e)) e.preventDefault();
+  const k = KEYMAP[e.key]; if (k) keys[k] = false;
+});
+window.addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
+
+// 화면 방향 버튼 (태블릿·휴대폰용)
+document.querySelectorAll(".dpad").forEach(pad => {
+  pad.innerHTML = `<button class="up" data-k="u" aria-label="위">▲</button><button class="left" data-k="l" aria-label="왼쪽">◀</button>
+    <button class="down" data-k="d" aria-label="아래">▼</button><button class="right" data-k="r" aria-label="오른쪽">▶</button>`;
+  pad.querySelectorAll("button").forEach(b => {
+    const on = e => { e.preventDefault(); keys[b.dataset.k] = true; b.classList.add("on"); };
+    const off = () => { keys[b.dataset.k] = false; b.classList.remove("on"); };
+    b.addEventListener("pointerdown", on);
+    b.addEventListener("pointerup", off);
+    b.addEventListener("pointerleave", off);
+    b.addEventListener("pointercancel", off);
+    b.addEventListener("contextmenu", e => e.preventDefault());
+  });
+});
+// 화면 담기 버튼 (스페이스바와 같은 역할)
+$("actBtn").addEventListener("pointerdown", e => {
+  e.preventDefault();
+  if (G && G.onAction && !G.frozen) G.onAction();
+});
+$("actBtn").addEventListener("contextmenu", e => e.preventDefault());
+
+/* ==========================================================
+   시작 & 프로필
+   ========================================================== */
+$("startBtn").onclick = () => { renderProfile(); show("profile", -1); };
+
+function renderProfile() {
+  $("nameInput").value = S.name;
+  $("avatars").innerHTML = AVATARS.map(a =>
+    `<button class="avatar ${S.avatar === a ? "selected" : ""}" data-a="${a}">${a}</button>`).join("");
+  document.querySelectorAll(".avatar").forEach(b => b.onclick = () => {
+    S.avatar = b.dataset.a;
+    document.querySelectorAll(".avatar").forEach(x => x.classList.toggle("selected", x === b));
+    checkProfile();
+  });
+  checkProfile();
+}
+function checkProfile() { $("profileNext").disabled = !($("nameInput").value.trim() && S.avatar); }
+$("nameInput").oninput = checkProfile;
+$("profileNext").onclick = () => {
+  S.name = $("nameInput").value.trim();
+  stage("🔍", "1단계: 나를 알아보는 질문 게임",
+    `${esc(S.name)}님은 어떤 사람일까요?<br>방향키로 ${S.avatar} 캐릭터를 움직여서<br>마음에 드는 <b>답 카드</b>로 걸어가 보세요!<br><b>정답은 없어요!</b> 마음이 가는 대로 골라요.`,
+    "약 7분", "질문 시작!", () => { qIndex = 0; show("quiz", 0); renderQuestion(); }, 0);
+};
+
+/* ==========================================================
+   1단계: 질문 게임 (네 모서리의 답 카드로 걸어가면 선택)
+   ========================================================== */
+let qIndex = 0;
+const ST_RECTS = [
+  { x:14,  y:14,  w:264, h:120 }, { x:322, y:14,  w:264, h:120 },
+  { x:14,  y:306, w:264, h:120 }, { x:322, y:306, w:264, h:120 }
+];
+const Q_DECOR = [["🌼",70,205],["🍀",510,215],["⭐",180,240],["🌷",400,200]];
+
+function renderQuestion() {
+  const item = QUESTIONS[qIndex], n = QUESTIONS.length;
+  $("qNum").textContent = "Q" + (qIndex + 1);
+  $("qText").textContent = item.q;
+  $("pText").textContent = (qIndex + 1) + " / " + n;
+  const pct = Math.round(qIndex / n * 100);
+  $("pPct").textContent = pct + "%";
+  $("pFill").style.width = pct + "%";
+  $("prevBtn").disabled = qIndex === 0;
+
+  const field = $("qField");
+  field.innerHTML =
+    Q_DECOR.map(([e, x, y]) => `<span class="decor" style="left:${x / W * 100}%;top:${y / H * 100}%">${e}</span>`).join("") +
+    item.o.map((o, i) =>
+      `<div class="station ${S.answers[qIndex] === i ? "prev" : ""}" data-i="${i}"><span class="se">${o[0]}</span><span>${o[1]}</span></div>`).join("");
+  const els = [...field.querySelectorAll(".station")];
+  els.forEach((el, i) => setRect(el, ST_RECTS[i]));
+
+  startGame({
+    field, x: W / 2, y: H / 2,
+    onMove() {
+      for (let i = 0; i < ST_RECTS.length; i++) {
+        if (overlap(ST_RECTS[i])) { chooseAnswer(i, els[i]); break; }
+      }
+    }
+  });
+}
+function chooseAnswer(i, el) {
+  G.frozen = true;
+  S.answers[qIndex] = i;
+  el.classList.remove("prev"); el.classList.add("hit");
+  setTimeout(() => {
+    if (qIndex < QUESTIONS.length - 1) { qIndex++; renderQuestion(); }
+    else {
+      stage("💖", "2단계: 좋아하는 활동 모으기",
+        "잘했어요! 이번엔 들판에 흩어진 활동 아이템 중<br>내가 좋아하거나 해보고 싶은 것을 <b>3~5개</b> 모아 볼 거예요.<br>활동 위에 올라가서 <b>스페이스바</b>를 누르면 가방에 담겨요!<br>다 모으면 <b>🚪 문</b>으로 나가요.",
+        "약 3분", "모으러 가기!", () => { show("picks", 1); renderPicks(); }, 1);
+    }
+  }, 450);
+}
+$("prevBtn").onclick = () => { if (qIndex > 0) { qIndex--; renderQuestion(); } };
+
+/* ==========================================================
+   2단계: 활동 모으기 게임 (활동 위에서 스페이스바로 담기/빼기)
+   ========================================================== */
+const ITEM_W = 70, ITEM_H = 76;
+const GATE_RECT = { x:500, y:352, w:86, h:76 };
+function itemRect(slot) {
+  const col = slot % 6, row = Math.floor(slot / 6);
+  const cx = 50 + col * 100, cy = 70 + row * 112;
+  return { x: cx - ITEM_W / 2, y: cy - ITEM_H / 2, w: ITEM_W, h: ITEM_H };
+}
+
+function renderPicks() {
+  const field = $("pField");
+  field.innerHTML =
+    S.pickOrder.map((ai, slot) => {
+      const a = ACTIVITIES[ai];
+      return `<div class="item" data-i="${ai}" data-slot="${slot}"><span class="ie">${a[0]}</span>${a[1]}</div>`;
+    }).join("") +
+    `<div class="gate" id="gate"><span class="ge">🚪</span><span id="gateText"></span></div>` +
+    `<div class="act-hint" id="actHint"></div>`;
+  field.querySelectorAll(".item").forEach(el => setRect(el, itemRect(+el.dataset.slot)));
+  setRect($("gate"), GATE_RECT);
+
+  let onGate = false; // 문에 들어가는 순간에만 반응하도록
+  startGame({
+    field, x: 250, y: 396, near: null,
+    onMove() {
+      // 지금 캐릭터가 올라가 있는 활동 찾기
+      let found = null;
+      S.pickOrder.forEach((ai, slot) => { if (found === null && overlap(itemRect(slot))) found = ai; });
+      if (found !== G.near) { G.near = found; refreshNear(); }
+
+      const now = overlap(GATE_RECT);
+      if (now && !onGate) {
+        if (S.picks.length >= 3) { G.frozen = true; toast(field, "🎉 결과를 보러 가요!"); setTimeout(goResult, 500); }
+        else toast(field, `🔒 ${3 - S.picks.length}개 더 모아야 문이 열려요!`);
+      }
+      onGate = now;
+    },
+    onAction() {
+      if (G.near === null) { toast(field, "활동 위에 올라가서 눌러 주세요!"); return; }
+      togglePick(G.near);
+    }
+  });
+  updatePicks();
+}
+function togglePick(ai) {
+  const field = $("pField"), name = ACTIVITIES[ai][1];
+  if (S.picks.includes(ai)) {
+    S.picks = S.picks.filter(x => x !== ai);
+    toast(field, `🔙 "${name}" 내려놨어요`);
+  } else if (S.picks.length >= 5) {
+    toast(field, "🎒 가방이 꽉 찼어요! (최대 5개)");
+    return;
+  } else {
+    S.picks.push(ai);
+    toast(field, `🎒 "${name}" 담았어요!`);
+  }
+  updatePicks();
+}
+function refreshNear() {
+  const near = G ? G.near : null;
+  document.querySelectorAll("#pField .item").forEach(el => el.classList.toggle("near", near !== null && +el.dataset.i === near));
+  const hint = $("actHint");
+  if (!hint) return;
+  if (near === null) {
+    hint.classList.remove("show");
+    $("actBtn").classList.add("dim");
+  } else {
+    const name = ACTIVITIES[near][1], got = S.picks.includes(near);
+    hint.textContent = `⌨️ 스페이스바: "${name}" ${got ? "내려놓기" : "담기"}`;
+    hint.classList.add("show");
+    $("actBtn").classList.remove("dim");
+    $("actBtn").innerHTML = `<span>${got ? "↩️" : "✋"}</span>${got ? "빼기" : "담기"}<small>스페이스바</small>`;
+  }
+}
+function updatePicks() {
+  const n = S.picks.length;
+  $("pickCount").textContent = n >= 5 ? "5개 모두 골랐어요! 👍" : `${n}개 골랐어요 ${n < 3 ? `(최소 ${3 - n}개 더)` : "· 문으로 나가도 돼요!"}`;
+  $("pickNext").disabled = n < 3;
+  document.querySelectorAll("#pField .item").forEach(el => el.classList.toggle("got", S.picks.includes(+el.dataset.i)));
+  const gate = $("gate");
+  if (gate) { gate.classList.toggle("open", n >= 3); $("gateText").textContent = n >= 3 ? "결과 보기" : "잠김"; }
+  $("bag").innerHTML = n
+    ? S.picks.map(ai => `<button class="chip" data-i="${ai}" title="빼기">${ACTIVITIES[ai][0]} ${ACTIVITIES[ai][1]} ✕</button>`).join("")
+    : `<span class="empty">🎒 가방이 비어 있어요</span>`;
+  $("bag").querySelectorAll(".chip").forEach(c => c.onclick = () => togglePick(+c.dataset.i));
+  refreshNear();
+}
+function goResult() {
+  show("loading", 2);
+  setTimeout(showResult, 1800);
+}
+$("pickNext").onclick = goResult;
+
+/* ==========================================================
+   결과 계산 & 표시
+   ========================================================== */
+function calcScores() {
+  const total = { R:0, I:0, A:0, S:0, E:0, C:0 };
+  const pickScore = { R:0, I:0, A:0, S:0, E:0, C:0 };
+  S.answers.forEach((a, qi) => {
+    if (a === null) return;
+    const sc = QUESTIONS[qi].o[a][2];
+    for (const k in sc) total[k] += sc[k];
+  });
+  S.picks.forEach(i => { const t = ACTIVITIES[i][2]; total[t] += 2; pickScore[t] += 2; });
+  // 동점이면 좋아하는 활동 점수가 높은 쪽 우선
+  S.ranked = [...ORDER].sort((a, b) => total[b] - total[a] || pickScore[b] - pickScore[a] || ORDER.indexOf(a) - ORDER.indexOf(b));
+  S.total = total;
+}
+
+// 추천 직업 6개: 1위 유형의 대표 2 + AI + 미래, 2위 유형의 대표 1 + AI
+function recommendedJobs() {
+  const j1 = TYPES[S.ranked[0]].jobs, j2 = TYPES[S.ranked[1]].jobs;
+  return [j1[0], j1[1], j1[2], j1[3], j2[0], j2[2]];
+}
+
+function showResult() {
+  calcScores();
+  const t1 = TYPES[S.ranked[0]], t2 = TYPES[S.ranked[1]];
+  $("resAvatar").textContent = S.avatar;
+  $("resName").textContent = `${S.name}님은...`;
+  $("resTitle").textContent = t1.kid;
+  $("resBadges").innerHTML =
+    `<span class="badge" style="background:${t1.color}">1위 ${t1.name}</span>` +
+    `<span class="badge" style="background:${t2.color}">2위 ${t2.name} (${t2.kid})</span>`;
+  $("resDesc").innerHTML = `${t1.desc}<br><br>그리고 <b>${t2.kid}</b>의 모습도 함께 가지고 있어요!`;
+
+  const max = Math.max(...Object.values(S.total), 1);
+  $("chart").innerHTML = ORDER.map(k => `
+    <div class="bar-row">
+      <span class="bar-label">${TYPES[k].kid}</span>
+      <div class="bar-track"><div class="bar-fill" data-w="${S.total[k] / max * 100}" style="background:${TYPES[k].color}"></div></div>
+      <span class="bar-score">${S.total[k]}</span>
+    </div>`).join("");
+
+  $("resJobs").innerHTML = recommendedJobs().map(id => {
+    const j = JOBS[id];
+    return `<div class="job">${tagHtml(j)}<div class="je">${j.e}</div><h3>${j.n}</h3><p>${j.d}</p></div>`;
+  }).join("");
+
+  show("result", 2);
+  setTimeout(() => document.querySelectorAll(".bar-fill").forEach(b => b.style.width = b.dataset.w + "%"), 150);
+}
+$("toHub").onclick = () => stage("🎒", "3단계: 직업 체험 미션",
+  "이제 직접 직업을 체험해 볼 시간!<br>나에게 <b>추천된 직업 6개</b> 중에서 골라 미션에 도전해요.<br>최소 3개! 시간이 되면 다른 직업도 둘러볼 수 있어요.",
+  "약 15분", "체험 센터 입장!", () => { renderHub(); show("hub", 3); }, 3);
+
+/* ==========================================================
+   3단계: 직업 체험 센터
+   ========================================================== */
+function jobCard(id, rec) {
+  const j = JOBS[id], d = S.missions[id];
+  return `<button class="mcard ${d ? "done" : ""}" data-id="${id}">
+    ${rec ? '<span class="ribbon">⭐ 추천</span>' : ""}
+    <div class="me">${j.e}</div>
+    <h3>${j.n}</h3>
+    <div class="mt">${j.tag ? tagHtml(j) : TYPES[j.t].kid}</div>
+    <div class="mstars">${d ? stars(d.stars) : "도전하기 →"}</div>
+  </button>`;
+}
+function renderHub() {
+  const rec = recommendedJobs();
+  const doneCount = Object.keys(S.missions).length;
+  $("hubInfo").textContent = `체험 완료: ${doneCount}개  ${doneCount >= 3 ? "🎉 꿈 카드를 만들 수 있어요!" : `(${3 - doneCount}개 더!)`}`;
+  $("hubGrid").innerHTML = rec.map(id => jobCard(id, true)).join("");
+
+  // 다른 직업 둘러보기 (추천 외 30개, 유형별)
+  $("moreBox").innerHTML = ORDER.map(k => {
+    const rest = TYPES[k].jobs.filter(id => !rec.includes(id));
+    if (!rest.length) return "";
+    return `<div class="more-type"><span class="dotc" style="background:${TYPES[k].color}"></span>${TYPES[k].kid} <span style="font-family:'Noto Sans KR';font-size:13px;color:var(--sub)">(${TYPES[k].name})</span></div>
+      <div class="hub-grid">${rest.map(id => jobCard(id, false)).join("")}</div>`;
+  }).join("");
+  $("moreBox").style.display = S.showMore ? "block" : "none";
+  $("moreToggle").textContent = S.showMore ? "🔼 다른 직업 접기" : "🔎 다른 직업도 둘러보기 (30개)";
+
+  document.querySelectorAll("#hub .mcard").forEach(b => b.onclick = () => openMission(b.dataset.id));
+  $("toDream").disabled = doneCount < 3;
+}
+$("moreToggle").onclick = () => { S.showMore = !S.showMore; renderHub(); };
+$("toDream").onclick = () => stage("✨", "4단계: 나의 꿈 카드",
+  "체험을 마치고 나니 어떤 직업이 마음에 들었나요?<br>되고 싶은 직업을 골라<br>세상에 하나뿐인 꿈 카드를 만들어 봐요!",
+  "약 5분", "꿈 카드 만들기!", () => { renderDream(); show("dream", 4); }, 4);
+
+const body = () => $("mBody");
+function missionHeader(id) {
+  const j = JOBS[id];
+  return `<div class="m-head"><div class="me">${j.e}</div><h2>${j.n} 체험</h2>${tagHtml(j)}</div>`;
+}
+function openMission(id) {
+  const j = JOBS[id], m = j.m;
+  body().innerHTML = `${missionHeader(id)}
+    <div class="m-role">💼 ${m.role}</div>
+    <p class="lead"><b>🎯 오늘의 미션</b><br>${m.mission}</p>
+    <button class="btn btn-primary" id="mGo">미션 시작!</button>
+    <button class="btn btn-sub" id="mBack">체험 센터로 돌아가기</button>`;
+  $("mGo").onclick = () => {
+    const run = { choice: runChoice, order: runOrder, sort: runSort, design: runDesign, shop: runShop }[m.kind];
+    run(id);
+  };
+  $("mBack").onclick = () => { renderHub(); show("hub", 3); };
+  show("mission", 3);
+}
+
+// 미션 완료 화면 + 소감
+function finishMission(id, st, text) {
+  body().innerHTML = `${missionHeader(id)}
+    <h2>미션 완료! 🎉</h2>
+    <div class="stars-big">${stars(st)}</div>
+    <p class="lead">${text}</p>
+    <div class="sec-title center">이 직업 체험, 어땠어요?</div>
+    <div class="react-row">
+      <button class="react" data-r="😍 정말 재밌었어요"><span>😍</span>정말 재밌었어요</button>
+      <button class="react" data-r="🙂 괜찮았어요"><span>🙂</span>괜찮았어요</button>
+      <button class="react" data-r="🤔 잘 모르겠어요"><span>🤔</span>잘 모르겠어요</button>
+    </div>`;
+  document.querySelectorAll(".react").forEach(b => b.onclick = () => {
+    const prev = S.missions[id];
+    S.missions[id] = { stars: prev ? Math.max(prev.stars, st) : st, react: b.dataset.r };
+    renderHub(); show("hub", 3);
+  });
+  show("mission", 3);
+}
+const mistakeStars = mistakes => mistakes <= 1 ? 3 : mistakes <= 3 ? 2 : 1;
+
+/* --- 미션 유형 1: 상황 퀴즈 --- */
+function runChoice(id) {
+  const m = JOBS[id].m, n = m.qs.length;
+  let i = 0, correct = 0;
+  function render() {
+    const q = m.qs[i];
+    body().innerHTML = `${missionHeader(id)}
+      <div class="m-progress">${i + 1} / ${n}</div>
+      <div class="m-q">${q.q}</div>
+      <div class="options">${q.o.map((o, k) => `<button class="option" data-n="${k}"><span>${o}</span></button>`).join("")}</div>
+      <div id="fb"></div>`;
+    document.querySelectorAll("#mBody .option").forEach(b => b.onclick = () => {
+      const pick = +b.dataset.n, ok = pick === q.a;
+      if (ok) correct++;
+      document.querySelectorAll("#mBody .option").forEach((x, xi) => {
+        x.disabled = true;
+        if (xi === q.a) x.classList.add("correct");
+        else if (xi === pick) x.classList.add("wrong");
+      });
+      $("fb").innerHTML = `<div class="feedback ${ok ? "ok" : "no"}"><b>${ok ? "정답이에요! 🎉" : "아쉬워요! 😅"}</b><br>${q.e}</div>
+        <button class="btn btn-primary" id="nextQ">${i < n - 1 ? "다음 문제" : "결과 보기"}</button>`;
+      $("nextQ").onclick = () => {
+        i++;
+        if (i < n) render();
+        else finishMission(id, correct === n ? 3 : correct >= Math.ceil(n * 0.6) ? 2 : 1, `${n}문제 중 <b>${correct}개</b>를 맞혔어요!`);
+      };
+    });
+  }
+  render();
+}
+
+/* --- 미션 유형 2: 순서 맞추기 --- */
+function runOrder(id) {
+  const m = JOBS[id].m, n = m.steps.length;
+  let pool = shuffled(m.steps.map((_, k) => k));
+  if (pool.every((v, k) => v === k)) pool.reverse(); // 처음부터 정답 순서로 섞이는 것 방지
+  let next = 0, mistakes = 0;
+  function render(msg) {
+    body().innerHTML = `${missionHeader(id)}
+      <div class="m-progress">${next} / ${n} 단계 완성</div>
+      <div class="order-done">${next === 0 ? `<div class="order-empty">👇 첫 번째로 할 일을 골라 주세요</div>` :
+        m.steps.slice(0, next).map((s, k) => `<div class="ostep"><span class="num">${k + 1}</span><span>${s[0]} ${s[1]}</span></div>`).join("")}</div>
+      <div class="m-q" style="font-size:20px">${next + 1}번째로 할 일은?</div>
+      <div class="options">${pool.filter(k => k >= next).map(k =>
+        `<button class="option" data-k="${k}"><span class="oe">${m.steps[k][0]}</span><span>${m.steps[k][1]}</span></button>`).join("")}</div>
+      <div id="fb">${msg || ""}</div>`;
+    document.querySelectorAll("#mBody .option").forEach(b => b.onclick = () => {
+      const k = +b.dataset.k;
+      if (k === next) {
+        next++;
+        if (next < n) render();
+        else finishMission(id, mistakeStars(mistakes), `${n}단계를 모두 순서대로 맞췄어요! (실수 ${mistakes}번)${m.done ? "<br><br>💡 " + m.done : ""}`);
+      } else {
+        mistakes++;
+        b.classList.remove("wrong"); void b.offsetWidth; b.classList.add("wrong");
+        $("fb").innerHTML = `<div class="feedback no">앗, 그건 조금 나중에 할 일 같아요! 다시 생각해 봐요 🤔</div>`;
+      }
+    });
+  }
+  render();
+}
+
+/* --- 미션 유형 3: 분류하기 --- */
+function runSort(id) {
+  const m = JOBS[id].m;
+  const items = shuffled(m.items);
+  const keysB = Object.keys(m.bins);
+  const placed = {}; keysB.forEach(k => placed[k] = []);
+  let i = 0, mistakes = 0;
+  function render() {
+    const it = items[i];
+    body().innerHTML = `${missionHeader(id)}
+      <div class="m-progress">${i + 1} / ${items.length}</div>
+      <div class="book-now"><div class="be">${it[0]}</div><div class="bt">${it[1]}</div>
+      <div style="color:var(--sub);margin-top:6px">${m.ask}</div></div>
+      <div class="shelves" style="grid-template-columns:repeat(${keysB.length},1fr)">${keysB.map(key =>
+        `<button class="shelf" data-s="${key}"><div class="sh">${m.bins[key][0]} ${m.bins[key][1]}</div><div class="sb">${placed[key].join("")}</div></button>`).join("")}</div>
+      <div id="sortFb"></div>`;
+    document.querySelectorAll(".shelf").forEach(sh => sh.onclick = () => {
+      if (sh.dataset.s === it[2]) {
+        placed[it[2]].push(it[0]); i++;
+        if (i < items.length) render();
+        else finishMission(id, mistakeStars(mistakes),
+          `${items.length}개를 모두 알맞게 분류했어요! (실수 ${mistakes}번)${m.done ? "<br><br>💡 " + m.done : ""}`);
+      } else {
+        mistakes++;
+        sh.classList.remove("wrong"); void sh.offsetWidth; sh.classList.add("wrong");
+        $("sortFb").innerHTML = `<div class="feedback no">앗, 다시 생각해 볼까요? 내용을 잘 읽어 봐요! 🤔</div>`;
+      }
+    });
+  }
+  render();
+}
+
+/* --- 미션 유형 4: 캐릭터 디자인 --- */
+function runDesign(id) {
+  const SHAPES = [["⚪","50%"],["🟦","28px"],["🥚","50% 50% 46% 46% / 62% 62% 38% 38%"]];
+  const COLORS = ["#ffd166","#ff9ecb","#8ed1fc","#a3e4a1","#c9a7ff","#ffb38a"];
+  const EYES = ["• •","◕ ◕","^ ^","★ ★","ㅇ ㅇ"];
+  const MOUTHS = ["ᴗ","▽","ω","o","3"];
+  const ITEMS = ["❌","👑","🎀","🎩","⭐","🌸","🎧"];
+  const d = { shape:0, color:0, eye:0, mouth:0, item:1 };
+
+  body().innerHTML = `${missionHeader(id)}
+    <div class="mascot-stage"><div class="mascot" id="mascot"><span class="mitem" id="mItem"></span><div class="face" id="mFace"></div></div></div>
+    <div class="mascot-name" id="mName"></div>
+    <div class="mascot-slogan" id="mSlogan"></div>
+    <div class="label">1. 몸 모양</div><div class="ctrl-row" id="cShape"></div>
+    <div class="label">2. 색깔</div><div class="ctrl-row" id="cColor"></div>
+    <div class="label">3. 눈</div><div class="ctrl-row" id="cEye"></div>
+    <div class="label">4. 입</div><div class="ctrl-row" id="cMouth"></div>
+    <div class="label">5. 소품</div><div class="ctrl-row" id="cItem"></div>
+    <div class="label">6. 캐릭터 이름</div><input class="input" id="dName" maxlength="10" placeholder="예: 반짝이">
+    <div class="label">7. 캐릭터가 하는 말(소개)</div><input class="input" id="dSlogan" maxlength="25" placeholder="예: 우리 학교를 지키는 별 요정!">
+    <button class="btn btn-primary" id="dDone" style="margin-top:22px" disabled>캐릭터 완성!</button>`;
+
+  function draw() {
+    const el = $("mascot");
+    el.style.borderRadius = SHAPES[d.shape][1];
+    el.style.background = COLORS[d.color];
+    $("mFace").innerHTML = `${EYES[d.eye]}<br>${MOUTHS[d.mouth]}`;
+    $("mItem").textContent = d.item === 0 ? "" : ITEMS[d.item];
+    $("mName").textContent = $("dName").value || "이름을 지어 주세요";
+    $("mSlogan").textContent = $("dSlogan").value ? `"${$("dSlogan").value}"` : "";
+    $("dDone").disabled = !$("dName").value.trim();
+  }
+  function row(rid, list, key, isColor) {
+    $(rid).innerHTML = list.map((v, i) => isColor
+      ? `<button class="swatch ${d[key] === i ? "selected" : ""}" data-i="${i}" style="background:${v}"></button>`
+      : `<button class="ctrl ${d[key] === i ? "selected" : ""}" data-i="${i}">${Array.isArray(v) ? v[0] : v}</button>`).join("");
+    $(rid).querySelectorAll("button").forEach(b => b.onclick = () => {
+      d[key] = +b.dataset.i;
+      $(rid).querySelectorAll("button").forEach(x => x.classList.toggle("selected", x === b));
+      draw();
+    });
+  }
+  row("cShape", SHAPES, "shape"); row("cColor", COLORS, "color", true);
+  row("cEye", EYES, "eye"); row("cMouth", MOUTHS, "mouth"); row("cItem", ITEMS, "item");
+  $("dName").oninput = draw; $("dSlogan").oninput = draw;
+  draw();
+  $("dDone").onclick = () => finishMission(id, 3,
+    `멋진 마스코트 <b>"${esc($("dName").value.trim())}"</b> 탄생! 🎊<br>디자이너는 정답이 없는 일에서 나만의 답을 찾는 직업이에요.`);
+}
+
+/* --- 미션 유형 5: 레모네이드 가게 --- */
+function runShop(id) {
+  let day = 0, totalProfit = 0;
+  function render() {
+    const [we, wn, base] = SHOP_DAYS[day];
+    let price = null, ad = null;
+    body().innerHTML = `${missionHeader(id)}
+      <div class="day-box"><div class="weather">${we}</div><div class="jua" style="font-size:22px">${day + 1}일째 · ${wn}</div>
+      <div style="color:var(--sub);margin-top:4px">지금까지 이익: <b>${won(totalProfit)}</b></div></div>
+      <div class="label">🍋 레모네이드 한 잔 가격은?</div><div class="ctrl-row" id="sPrice"></div>
+      <div class="label">📣 광고는 어떻게 할까?</div><div class="ctrl-row" id="sAd"></div>
+      <p style="font-size:13px;color:var(--sub);margin-top:10px">※ 한 잔 만드는 재료비는 ${won(CUP_COST)}이에요.</p>
+      <div id="sResult"></div>
+      <button class="btn btn-primary" id="sOpen" style="margin-top:16px" disabled>가게 문 열기! 🔑</button>`;
+    $("sPrice").innerHTML = PRICES.map((p, i) => `<button class="ctrl" data-i="${i}" style="font-size:17px">${won(p[0])}</button>`).join("");
+    $("sAd").innerHTML = ADS.map((a, i) => `<button class="ctrl" data-i="${i}" style="font-size:15px">${a[0]}${a[1] ? " (" + won(a[1]) + ")" : ""}</button>`).join("");
+    const check = () => $("sOpen").disabled = price === null || ad === null;
+    $("sPrice").querySelectorAll("button").forEach(b => b.onclick = () => { price = +b.dataset.i; $("sPrice").querySelectorAll("button").forEach(x => x.classList.toggle("selected", x === b)); check(); });
+    $("sAd").querySelectorAll("button").forEach(b => b.onclick = () => { ad = +b.dataset.i; $("sAd").querySelectorAll("button").forEach(x => x.classList.toggle("selected", x === b)); check(); });
+    $("sOpen").onclick = () => {
+      const [p, pf] = PRICES[price], [, adCost, adMul] = ADS[ad];
+      const cust = Math.round(base * pf * (1 + adMul));
+      const sales = cust * p, material = cust * CUP_COST, profit = sales - material - adCost;
+      totalProfit += profit;
+      document.querySelectorAll("#sPrice button, #sAd button").forEach(x => x.disabled = true);
+      $("sResult").innerHTML = `<div class="shop-result">
+        🧑‍🤝‍🧑 손님: <b>${cust}명</b><br>
+        💰 판매 금액: <span class="plus">+${won(sales)}</span><br>
+        🍋 재료비: <span class="minus">-${won(material)}</span><br>
+        📣 광고비: <span class="minus">-${won(adCost)}</span><br>
+        <span class="profit">오늘의 이익: <span class="${profit >= 0 ? "plus" : "minus"}">${won(profit)}</span></span></div>`;
+      $("sOpen").disabled = false;
+      $("sOpen").textContent = day < SHOP_DAYS.length - 1 ? "다음 날로 ➡️" : "장사 결과 보기 📊";
+      $("sOpen").onclick = () => {
+        day++;
+        if (day < SHOP_DAYS.length) render();
+        else finishMission(id, totalProfit >= 55000 ? 3 : totalProfit >= 35000 ? 2 : 1,
+          `3일 동안 총 <b>${won(totalProfit)}</b>의 이익을 남겼어요!<br><br>💡 사장님 꿀팁: 날씨 좋은 날엔 광고 효과가 커지고, 비 오는 날엔 광고비를 아끼는 게 좋아요. 너무 비싸면 손님이 줄어든답니다!`);
+      };
+    };
+  }
+  render();
+}
+
+/* ==========================================================
+   4단계: 꿈 카드 + AI 질문지
+   ========================================================== */
+function renderDream() {
+  const doneIds = JOB_ORDER.filter(id => S.missions[id]);
+  $("doneList").innerHTML = doneIds.map(id =>
+    `<div class="done-item"><span>${JOBS[id].e} <b>${JOBS[id].n}</b> ${stars(S.missions[id].stars)}</span><span>${S.missions[id].react}</span></div>`).join("");
+
+  // 후보 직업: 체험한 직업 + 추천 직업 6개
+  const cand = [];
+  [...doneIds, ...recommendedJobs()].forEach(id => { if (!cand.includes(id)) cand.push(id); });
+  $("dreamJobs").innerHTML = cand.map(id =>
+    `<button class="djob ${!S.otherMode && S.dreamJob === id ? "selected" : ""}" data-id="${id}"><span>${JOBS[id].e}</span>${JOBS[id].n}</button>`).join("") +
+    `<button class="djob other ${S.otherMode ? "selected" : ""}" data-other="1"><span>🤔</span>여기 없어요</button>`;
+  document.querySelectorAll(".djob").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".djob").forEach(x => x.classList.toggle("selected", x === b));
+    if (b.dataset.other) {
+      S.otherMode = true;
+      $("otherBox").style.display = "block";
+      updatePrompt();
+    } else {
+      S.otherMode = false;
+      S.dreamJob = b.dataset.id;
+      $("otherBox").style.display = "none";
+    }
+    checkDream();
+  });
+  $("otherBox").style.display = S.otherMode ? "block" : "none";
+  if (S.otherMode) updatePrompt();
+  checkDream();
+}
+function checkDream() {
+  $("makeCard").disabled = S.otherMode ? !$("customJob").value.trim() : !S.dreamJob;
+}
+$("customJob").oninput = () => { updatePrompt(); checkDream(); };
+
+// AI에게 붙여 넣을 질문지 만들기 (이름은 넣지 않음)
+function buildPrompt() {
+  const custom = $("customJob").value.trim();
+  const L = [];
+  L.push("안녕! 나는 학교에서 진로 탐색 활동을 하고 있는 어린이야. 아래는 내가 한 성향 검사와 직업 체험 결과야.");
+  L.push("");
+  L.push("[1. 성향 질문과 내가 고른 답]");
+  QUESTIONS.forEach((q, i) => {
+    const a = S.answers[i];
+    L.push(`${i + 1}. ${q.q} → ${a === null ? "(답하지 않음)" : q.o[a][1]}`);
+  });
+  L.push("");
+  L.push("[2. 내가 좋아하거나 해보고 싶은 활동]");
+  L.push(S.picks.map(i => ACTIVITIES[i][1]).join(", "));
+  L.push("");
+  L.push("[3. 성향 점수 (홀랜드 RIASEC 6유형 참고, 높은 순)]");
+  L.push(S.ranked.map(k => `${TYPES[k].name}(${k}) ${S.total[k]}점`).join(" / "));
+  L.push(`→ 1위: ${TYPES[S.ranked[0]].name}, 2위: ${TYPES[S.ranked[1]].name}`);
+  const doneIds = JOB_ORDER.filter(id => S.missions[id]);
+  if (doneIds.length) {
+    L.push("");
+    L.push("[4. 직업 체험 미션 결과]");
+    doneIds.forEach(id => {
+      const reactText = S.missions[id].react.replace(/^\S+\s/, "");
+      L.push(`- ${JOBS[id].n}: 별 ${S.missions[id].stars}개 / 소감: ${reactText}`);
+    });
+  }
+  L.push("");
+  L.push("[5. 이미 추천받은 직업]");
+  L.push(recommendedJobs().map(id => JOBS[id].n).join(", "));
+  L.push("");
+  L.push("그런데 추천받은 직업 중에는 내가 정말 되고 싶은 직업이 없었어.");
+  if (custom) L.push(`나는 '${custom}'에 관심이 있어.`);
+  L.push("");
+  L.push("부탁할게:");
+  L.push("1. 내 답과 좋아하는 활동을 보고, 나는 어떤 점이 좋은 사람인지 쉽게 설명해 줘.");
+  L.push("2. 위에서 이미 추천받은 직업 말고, 나에게 어울릴 만한 다른 직업 5개를 추천하고 각각 왜 어울리는지 알려 줘. AI와 관련된 직업이나 미래에 새로 생길 직업도 섞어 줘.");
+  if (custom) L.push(`3. '${custom}'은(는) 어떤 일을 하는지, 내 성향과 어떤 점이 잘 맞는지, 그 꿈을 위해 지금 해 볼 수 있는 일 3가지를 알려 줘.`);
+  else L.push("3. 추천한 직업마다 지금 내가 해 볼 수 있는 일을 하나씩 알려 줘.");
+  L.push("초등학생도 이해할 수 있게 쉽고 친절한 말로, 너무 길지 않게 설명해 줘.");
+  return L.join("\n");
+}
+function updatePrompt() { $("aiPrompt").value = buildPrompt(); }
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    const ta = $("aiPrompt");
+    ta.focus(); ta.select();
+    try { return document.execCommand("copy"); } catch (_) { return false; }
+  }
+}
+$("copyPrompt").onclick = async () => {
+  updatePrompt();
+  const ok = await copyText($("aiPrompt").value);
+  const btn = $("copyPrompt");
+  btn.textContent = ok ? "✅ 복사됐어요! AI 채팅창에 붙여 넣어 보세요" : "😅 복사가 안 됐어요. 글을 길게 눌러 직접 복사해 줘요";
+  setTimeout(() => btn.textContent = "📋 질문지 복사하기", 2200);
+};
+
+$("makeCard").onclick = () => {
+  const t1 = TYPES[S.ranked[0]];
+  const job = S.otherMode ? ["🌟", $("customJob").value.trim()] : [JOBS[S.dreamJob].e, JOBS[S.dreamJob].n];
+  const totalStars = Object.values(S.missions).reduce((a, m) => a + m.stars, 0);
+  const msg = $("msgInput").value.trim(), plan = $("planInput").value.trim();
+  const today = new Date();
+  $("dreamCard").innerHTML = `
+    <div class="dc-top">★ MY DREAM CARD ★</div>
+    <div class="dc-avatar">${S.avatar}</div>
+    <div class="dc-name">${esc(S.name)}</div>
+    <div class="badges"><span class="badge" style="background:${t1.color}">${t1.kid}</span></div>
+    <div style="color:var(--sub)">나의 꿈은</div>
+    <div class="dc-job">${job[0]} ${esc(job[1])}</div>
+    <div>체험 미션 ${Object.keys(S.missions).length}개 완료 · ⭐ ${totalStars}개 획득</div>
+    ${msg ? `<div class="dc-box"><b>💌 미래의 나에게</b>${esc(msg)}</div>` : ""}
+    ${plan ? `<div class="dc-box"><b>💪 지금부터 할 일</b>${esc(plan)}</div>` : ""}
+    <div class="dc-date">${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일</div>`;
+  show("final", 5);
+};
+
+$("restart").onclick = () => {
+  resetState();
+  $("msgInput").value = ""; $("planInput").value = ""; $("customJob").value = "";
+  $("otherBox").style.display = "none";
+  show("start", -1);
+};
+</script>
+</body>
+</html>
